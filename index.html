@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#eef3ef" />
-  <title>성장 내비게이션 · 나의 성장 내비게이션</title>
+  <title>성장 내비게이션 v2.4 · 나의 성장 내비게이션</title>
   <style>
     :root {
       --bg: #f4f7f5;
@@ -265,7 +265,7 @@
       <div class="brandmark">우주</div>
       <div>
         GROWTH NAVIGATION
-        <small id="brandSub">나의 성장 내비게이션</small>
+        <small id="brandSub">나의 성장 내비게이션 · v2.4</small>
       </div>
     </div>
     <div class="top-actions">
@@ -300,7 +300,7 @@
       <section id="page-home" class="page">
         <div class="page-head">
           <div>
-            <div class="eyebrow">YOUR GROWTH SPACE</div>
+            <div class="eyebrow">YOUR GROWTH SPACE · v2.4</div>
             <h1>나의 성장 내비게이션</h1>
             <p>경험을 돌아보고, 나에게 맞는 작은 실험으로 이어가 보세요.</p>
           </div>
@@ -511,7 +511,7 @@
         </div>
         <div class="card">
           <h2>1. Google Sheets 웹앱(Apps Script) 연동</h2>
-          <p class="muted">사용자가 동의하고 위기 차단에 해당하지 않을 때 표준 JSON(v2.1)이 즉시 전송됩니다.</p>
+          <p class="muted">사용자가 동의하고 위기 차단에 해당하지 않을 때 표준 JSON(v2.1)이 즉시 전송됩니다. (모든 사용자에게 동일 적용하려면 아래 URL을 코드의 DEFAULT_WEBHOOK_URL에도 동일하게 반영하세요.)</p>
           <div class="field">
             <label for="webhookUrlInput">수집 엔드포인트 URL (Google Apps Script Web App URL)</label>
             <input id="webhookUrlInput" placeholder="https://script.google.com/macros/s/....../exec" />
@@ -535,14 +535,20 @@
 
         <div class="card">
           <h2>2. 표준 JSON 페이로드 미리보기 (schema_version: 2.1)</h2>
-          <p class="muted">동의 즉시(`consent_granted`), 실험 시작(`experiment_started`), 7일 회고 완료(`review_completed`) 시 전송되는 JSON 구조입니다.</p>
+          <p class="muted">동의 즉시(`consent_granted`), 분석 완료(`experience_analyzed`), 성찰 저장(`reflection_saved`), 실험 시작(`experiment_started`), 7일 회고 완료(`review_completed`) 시 전송되는 JSON 구조입니다.</p>
           <div class="code-preview" id="jsonPayloadPreview">{}</div>
         </div>
 
         <div class="card">
           <h2>3. Google Sheets에 붙여넣을 Apps Script 코드</h2>
-          <p class="muted">구글 스프레드시트 상단 메뉴 <b>확장 프로그램 → Apps Script</b>에 붙여넣고 <b>웹 앱(액세스 권한: 모든 사용자)</b>으로 배포하세요.</p>
-          <div class="code-preview" id="appsScriptGuide">function doPost(e) {
+          <p class="muted">구글 스프레드시트 상단 메뉴 <b>확장 프로그램 → Apps Script</b>에 붙여넣고 <b>웹 앱(실행: 나 / 액세스 권한: 모든 사용자)</b>으로 배포하세요.</p>
+          <div class="code-preview" id="appsScriptGuide">function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, service: "growth-navigation-collector", version: "2.4" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   if (sheet.getLastRow() === 0) {
     sheet.appendRow([
@@ -556,7 +562,8 @@
       "full_payload_json"
     ]);
   }
-  var data = JSON.parse(e.postData.contents);
+  var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+  var data = JSON.parse(rawBody);
   var exp = data.experience || {};
   var loop = data.loop || {};
   var sel = loop.selected_experiment || {};
@@ -599,14 +606,16 @@
   </div>
 
   <div class="footer">
-    GROWTH NAVIGATION · JSON SCHEMA v2.1 · 기록은 이 브라우저에 저장되며 동의 시에만 외부 전송됩니다. ·
+    GROWTH NAVIGATION v2.4 · JSON SCHEMA v2.1 · 기록은 이 브라우저에 저장되며 동의 시에만 외부 전송됩니다. ·
     <button type="button" class="footer-admin-trigger" id="openAdminTrigger">운영자 모드</button>
   </div>
 </div>
 
 <script>
 'use strict';
-const STORAGE_KEY = 'growth-navigation-mvp-v4';
+const APP_VERSION = '2.4';
+const SCHEMA_VERSION = '2.1';
+const STORAGE_KEY = 'growth-navigation-mvp-v2_4';
 const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz2TRqkxGJSmy8Pad6InlO0eQ4BpngwvOmmpwQX_Znq7pwoMKgaZNlSBQFNgMyUuM/exec';
 
 const PRIME = [
@@ -620,6 +629,13 @@ const CLARITY_LABELS = ['1 · 매우 막연함', '2 · 조금 막연함', '3 · 
 
 function generateAnonCode() {
   return 'pilot_' + Math.random().toString(36).slice(2, 8);
+}
+
+function resolveWebhookUrl(customUrl) {
+  const trimmed = (customUrl || '').trim();
+  return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(trimmed)
+    ? trimmed
+    : DEFAULT_WEBHOOK_URL;
 }
 
 const state = {
@@ -656,13 +672,14 @@ function persist() {
 
 function load() {
   try {
-    const x = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('growth-navigation-mvp-v4');
+    const x = JSON.parse(raw);
     if (x && Array.isArray(x.experiences)) {
       Object.assign(state, x);
       state.telemetry = {
         consent_given: Boolean(x.telemetry?.consent_given),
         participant_code: x.telemetry?.participant_code || generateAnonCode(),
-        webhook_url: (x.telemetry?.webhook_url || '').trim() || DEFAULT_WEBHOOK_URL,
+        webhook_url: resolveWebhookUrl(x.telemetry?.webhook_url),
         admin_pin: x.telemetry?.admin_pin || '',
         last_sent_at: x.telemetry?.last_sent_at || null,
         last_event: x.telemetry?.last_event || null,
@@ -697,7 +714,7 @@ function applyAdminChrome() {
   $('#userNavGroup').classList.toggle('hidden', isAdminMode);
   $('#adminNavGroup').classList.toggle('hidden', !isAdminMode);
   $('#exitAdminBtn').classList.toggle('hidden', !isAdminMode);
-  $('#brandSub').textContent = isAdminMode ? '운영자 수집 · 연동 모드' : '나의 성장 내비게이션';
+  $('#brandSub').textContent = isAdminMode ? '운영자 수집 · 연동 모드 · v' + APP_VERSION : '나의 성장 내비게이션 · v' + APP_VERSION;
   if (isAdminMode) {
     $$('#adminNavGroup .nav-btn[data-page="settings"]').forEach((b) => b.classList.add('active'));
   }
@@ -777,7 +794,7 @@ function hasPossibleCrisis(text) {
 
 function updateSyncUI() {
   const consent = Boolean(state.telemetry?.consent_given);
-  const url = (state.telemetry?.webhook_url || '').trim() || DEFAULT_WEBHOOK_URL;
+  const url = resolveWebhookUrl(state.telemetry?.webhook_url);
   const badge = $('#syncBadge');
   const note = $('#consentStatusNote');
   if ($('#consentCheckbox')) $('#consentCheckbox').checked = consent;
@@ -828,7 +845,8 @@ function getDraftExperienceSnapshot() {
 
 function buildTelemetryPayload(eventType, exp, loop) {
   return {
-    schema_version: '2.1',
+    app_version: APP_VERSION,
+    schema_version: SCHEMA_VERSION,
     participant_code: (state.telemetry.participant_code || generateAnonCode()).trim(),
     consent_given: Boolean(state.telemetry.consent_given),
     event_type: eventType,
@@ -875,12 +893,13 @@ async function sendTelemetry(eventType, exp, loop, forceTest = false) {
   if (!forceTest && !state.telemetry.consent_given) {
     return { skipped: true, reason: 'no_consent' };
   }
-  const url = ((state.telemetry.webhook_url || '').trim()) || DEFAULT_WEBHOOK_URL;
+  const url = resolveWebhookUrl(state.telemetry.webhook_url);
   const payload = buildTelemetryPayload(eventType, activeExp, loop || currentLoop() || null);
   try {
     await fetch(url, {
       method: 'POST',
       mode: 'no-cors',
+      keepalive: true,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
@@ -1007,7 +1026,7 @@ const MockAIProvider = {
       if (!pool.some((p) => p.title === item.title)) pool.push(item);
     }
 
-    return { prime: vals, blindSpots: picks.slice(0, 3), questions, experiments: pool.slice(0, 3), source: 'mock-rules-v2' };
+    return { prime: vals, blindSpots: picks.slice(0, 3), questions, experiments: pool.slice(0, 3), source: 'mock-rules-v2.4' };
   }
 };
 
@@ -1048,7 +1067,8 @@ async function analyze() {
     reflection_answers: [],
     safety_status: 'normal',
     ai_provider: analysis.source,
-    schema_version: '2.1'
+    app_version: APP_VERSION,
+    schema_version: SCHEMA_VERSION
   };
   const newLoop = {
     id: 'loop_' + Date.now(),
@@ -1217,8 +1237,9 @@ async function startFollowUpExperiment(loopId) {
     reflection_answers: [],
     parent_loop_id: prevLoop.id,
     safety_status: 'normal',
-    ai_provider: 'followup-reframe-v1',
-    schema_version: '2.1'
+    ai_provider: 'followup-reframe-v2.4',
+    app_version: APP_VERSION,
+    schema_version: SCHEMA_VERSION
   };
 
   const proposed = [
@@ -1475,7 +1496,8 @@ function renderHistory() {
 
 function exportJSON() {
   const exportObj = {
-    schema_version: '2.1',
+    app_version: APP_VERSION,
+    schema_version: SCHEMA_VERSION,
     exported_at: today(),
     telemetry: {
       consent_given: state.telemetry.consent_given,
@@ -1490,7 +1512,7 @@ function exportJSON() {
   const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'growth-navigation-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.download = 'growth-navigation-v2.4-backup-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -1515,16 +1537,15 @@ $('#resetData').onclick = () => {
 };
 
 $('#saveSettingsBtn').onclick = () => {
-  state.telemetry.webhook_url = $('#webhookUrlInput').value.trim() || DEFAULT_WEBHOOK_URL;
+  state.telemetry.webhook_url = resolveWebhookUrl($('#webhookUrlInput').value);
   state.telemetry.admin_pin = $('#adminPinInput').value.trim();
   persist();
   alert('운영자 수집 · 보안 설정을 저장했습니다.');
 };
 
 $('#testWebhookBtn').onclick = async () => {
-  const url = $('#webhookUrlInput').value.trim() || DEFAULT_WEBHOOK_URL;
-  state.telemetry.webhook_url = url;
-  const sampleExp = currentExperience() || state.experiences[0] || { id: 'exp_test', created_at: today(), raw_text: '[연동 테스트] 표준 JSON v2.1 즉시 전송 확인', growth_prime: {}, blind_spots: [], reflection_answers: [] };
+  state.telemetry.webhook_url = resolveWebhookUrl($('#webhookUrlInput').value);
+  const sampleExp = currentExperience() || state.experiences[0] || { id: 'exp_test', created_at: today(), raw_text: '[연동 테스트] 성장 내비게이션 v2.4 즉시 전송 확인', growth_prime: {}, blind_spots: [], reflection_answers: [] };
   const sampleLoop = currentLoop() || state.loops[0] || { id: 'loop_test', status: 'active', selected_experiment: { title: '테스트 실험', duration: '5분', action: '테스트 실행', c: [] }, pre_clarity: { score: 3, statement: '테스트' }, review: null };
   const res = await sendTelemetry('connection_test', sampleExp, sampleLoop, true);
   if (res.ok) {
