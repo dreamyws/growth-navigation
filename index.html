@@ -704,7 +704,11 @@ function esc(v = '') {
   }[c]));
 }
 
-function today() { return new Date().toISOString(); }
+function today() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  return kst.toISOString().replace('Z', '+09:00');
+}
 function plusDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString(); }
 function fmt(d) { return d ? new Date(d).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : '-'; }
 function currentExperience() { return state.experiences.find((x) => x.id === state.currentId); }
