@@ -617,7 +617,8 @@ const APP_VERSION = '2.4';
 const SCHEMA_VERSION = '2.1';
 const STORAGE_KEY = 'growth-navigation-mvp-v2_4';
 const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz2TRqkxGJSrnyBPad6InlO0eQ4BpngvvOmmpwQX_Znq7pwoMKgaZNiSBQFKNgMyUuM/exec';
-const PRIME = [
+const DEFAULT_ADMIN_PIN = '여기에원하는PIN입력'; // 예: '0925'
+  const PRIME = [
   ['motivation', '동기', 'MOTIVATION'],
   ['relationship', '관계', 'RELATIONSHIP'],
   ['environment', '환경', 'ENVIRONMENT'],
@@ -679,7 +680,7 @@ function load() {
         consent_given: Boolean(x.telemetry?.consent_given),
         participant_code: x.telemetry?.participant_code || generateAnonCode(),
         webhook_url: resolveWebhookUrl(x.telemetry?.webhook_url),
-        admin_pin: x.telemetry?.admin_pin || '',
+       admin_pin: x.telemetry?.admin_pin || DEFAULT_ADMIN_PIN,
         last_sent_at: x.telemetry?.last_sent_at || null,
         last_event: x.telemetry?.last_event || null,
         last_status: x.telemetry?.last_status || '미전송'
@@ -720,7 +721,7 @@ function applyAdminChrome() {
 }
 
 function enterAdminMode(skipPrompt = false) {
-  const savedPin = (state.telemetry.admin_pin || '').trim();
+  const savedPin = (state.telemetry.admin_pin || DEFAULT_ADMIN_PIN || '').trim();
   if (savedPin && !skipPrompt) {
     const inputPin = window.prompt('운영자 모드 PIN을 입력하세요.');
     if (inputPin === null) return false;
