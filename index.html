@@ -388,7 +388,6 @@
 
   <script>
     const FIXED_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz2TRqkxGJSrnyBPad6InlO0eQ4BpngvvOmmpwQX_Znq7pwoMKgaZNiSBQFKNgMyUuM/exec';
-    const DEFAULT_PARTICIPANT_CODE = '우주소나무';
     const OPERATOR_PIN = '0925';
     const STORAGE_KEY = 'growth_navigation_v36_state_v1';
     const CRISIS_ALERT_COOLDOWN_MS = 5 * 60 * 1000;
@@ -409,10 +408,10 @@
     // Growth Prime 5요소
     const PRIME_FACTORS = ['동기', '관계', '환경', '역할', '행동'];
 
-    // 애플리케이션 상태 객체
+    // 애플리케이션 상태 객체 (참여자 코드 자동입력 없이 빈 문자열로 시작)
     const state = {
       activeTab: 'loop',
-      participantCode: DEFAULT_PARTICIPANT_CODE,
+      participantCode: '',
       emotionTag: '설렘·기대',
       experienceText: '',
       blindSpots: [],
@@ -477,7 +476,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          state.participantCode = parsed.participantCode || DEFAULT_PARTICIPANT_CODE;
+          state.participantCode = parsed.participantCode || '';
           state.emotionTag = parsed.emotionTag || '설렘·기대';
           state.experienceText = parsed.experienceText || '';
           state.blindSpots = Array.isArray(parsed.blindSpots) ? parsed.blindSpots : [];
@@ -520,7 +519,7 @@
         sessionStorage.setItem(CRISIS_ALERT_CACHE_KEY, String(nowMs));
       } catch (e) {}
 
-      const participantCode = ((document.getElementById('participantCodeInput') && document.getElementById('participantCodeInput').value) || state.participantCode || DEFAULT_PARTICIPANT_CODE).trim() || DEFAULT_PARTICIPANT_CODE;
+      const participantCode = ((document.getElementById('participantCodeInput') && document.getElementById('participantCodeInput').value) || state.participantCode || '').trim();
       const sel = document.getElementById('reviewLoopSelect');
       const activeLoopId = (sel && sel.value) || state.parentLoopId || '';
 
@@ -642,7 +641,7 @@
             event_type: 'AI_REFLECTION',
             schema_version: '2.1',
             app_version: 'v3.6',
-            participant_code: state.participantCode || DEFAULT_PARTICIPANT_CODE,
+            participant_code: state.participantCode || '',
             ...payload
           }),
           signal: controller ? controller.signal : undefined
@@ -898,7 +897,7 @@
 
     // 작은 실험 루프 시작
     async function handleStartLoop() {
-      const participantCode = (document.getElementById('participantCodeInput').value || '').trim() || DEFAULT_PARTICIPANT_CODE;
+      const participantCode = (document.getElementById('participantCodeInput').value || '').trim();
       const text = (document.getElementById('experienceTextInput').value || '').trim();
       const emotion = document.getElementById('emotionSelect').value;
       const difficulty = document.getElementById('difficultySelect').value;
@@ -1166,7 +1165,7 @@
           app_version: 'v3.6',
           coach_mode: 'REVIEW',
           reflection_question: target.reflection_question || '',
-          participant_code: target.participant_code || DEFAULT_PARTICIPANT_CODE,
+          participant_code: target.participant_code || '',
           consent_given: true,
           event_type: 'REVIEW_COMPLETED',
           latest_event_type: 'REVIEW_COMPLETED',
@@ -1246,7 +1245,7 @@
           </div>
           <div class="mt-2 text-sm font-bold text-slate-900">${item.selected_experiment_title || '(실험 제목 없음)'}</div>
           <div class="mt-1 text-xs text-slate-600">
-            참여자: ${item.participant_code || DEFAULT_PARTICIPANT_CODE} ·
+            참여자: ${item.participant_code || '-'} ·
             Before: ${item.emotion_tag || '-'} ·
             After: ${item.review_mood || '-'} ·
             난이도: ${item.experiment_difficulty || '-'}
@@ -1344,7 +1343,7 @@
     // 앱 초기화 및 이벤트 등록
     function initApp() {
       loadState();
-      document.getElementById('participantCodeInput').value = state.participantCode || DEFAULT_PARTICIPANT_CODE;
+      document.getElementById('participantCodeInput').value = state.participantCode || '';
       document.getElementById('emotionSelect').value = state.emotionTag || '설렘·기대';
       document.getElementById('experienceTextInput').value = state.experienceText || '';
       document.getElementById('difficultySelect').value = state.difficulty || '보통 (15분)';
@@ -1529,7 +1528,7 @@
               event_type: 'PING',
               schema_version: '2.1',
               app_version: 'v3.6',
-              participant_code: state.participantCode || DEFAULT_PARTICIPANT_CODE,
+              participant_code: state.participantCode || '',
               recorded_at: new Date().toISOString()
             })
           });
