@@ -1,1575 +1,1561 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#eef3ef" />
-  <title>성장 내비게이션 v2.4 · 나의 성장 내비게이션</title>
+  <title>우주소나무 성장 내비게이션 v3.6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #f4f7f5;
-      --surface: #ffffff;
-      --surface-soft: #eef3ef;
-      --ink: #1b2420;
-      --muted: #56655e;
-      --line: #d8e2dc;
-      --primary: #1f5c47;
-      --primary-hover: #174636;
-      --primary-soft: #e3efe9;
-      --teal: #0f6e5c;
-      --teal-soft: #e5f4ef;
-      --amber: #9a5b18;
-      --amber-soft: #fdf2e6;
-      --red: #8f2933;
-      --red-soft: #fff2f3;
-      --shadow: 0 8px 24px rgba(27, 36, 32, 0.06);
-      --radius: 18px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
-    }
-
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.65;
-    }
-    button, input, textarea, select { font: inherit; }
-    button { cursor: pointer; }
-
-    .app { max-width: 1140px; margin: 0 auto; padding: 20px 20px 72px; }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-      padding: 12px 18px; margin-bottom: 22px;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
-      border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -0.02em; }
-    .brandmark {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: var(--primary); color: #ffffff;
-      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
-    }
-    .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
-    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-    .pill {
-      font-size: 12px; padding: 6px 12px; border-radius: 999px;
-      background: var(--teal-soft); color: var(--teal); font-weight: 700;
-      border: 1px solid rgba(15, 110, 92, 0.16);
-    }
-    .pill.amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(154, 91, 24, 0.18); }
-    .pill.admin { background: var(--primary-soft); color: var(--primary); border-color: rgba(31, 92, 71, 0.22); }
-
-    .layout { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 20px; align-items: start; }
-    .sidebar {
-      position: sticky; top: 86px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 12px; box-shadow: var(--shadow);
-    }
-    .nav-label {
-      padding: 10px 10px 6px; color: var(--muted);
-      font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    }
-    .nav-btn {
-      width: 100%; border: 1px solid transparent; background: transparent; color: var(--ink);
-      text-align: left; padding: 10px 12px; border-radius: var(--radius-md);
-      display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 650;
-      margin: 2px 0; transition: all 0.15s ease;
-    }
-    .nav-btn:hover { background: var(--surface-soft); }
-    .nav-btn.active { background: var(--primary-soft); border-color: rgba(31, 92, 71, 0.2); color: var(--primary); }
-    .nav-ico { width: 20px; text-align: center; font-size: 15px; flex-shrink: 0; }
-    .side-note {
-      margin: 14px 4px 4px; padding: 13px; background: var(--surface-soft);
-      border-radius: var(--radius-md); color: var(--muted); font-size: 12px; line-height: 1.55;
-    }
-    .side-note b { color: var(--primary); }
-
-    .main { min-width: 0; }
-    .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 2px 0 18px; }
-    .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--primary); text-transform: uppercase; }
-    .page-head h1 { font-size: 26px; letter-spacing: -0.03em; margin: 4px 0 4px; }
-    .page-head p { margin: 0; color: var(--muted); font-size: 14px; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px;
-    }
-    .card h2 { font-size: 17px; letter-spacing: -0.02em; margin: 0 0 6px; }
-    .card p { margin: 0; }
-    .muted { color: var(--muted); font-size: 13px; }
-
-    .hero { padding: 24px; background: linear-gradient(135deg, #ffffff 0%, #eef5f0 100%); border-color: var(--line); }
-    .hero h2 { font-size: 21px; letter-spacing: -0.03em; margin: 8px 0 6px; }
-    .hero p { max-width: 640px; color: var(--muted); font-size: 14px; }
-    .hero-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
-    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 16px; box-shadow: var(--shadow); }
-    .stat strong { font-size: 24px; display: block; color: var(--primary); }
-    .stat span { font-size: 12px; color: var(--muted); }
-
-    .btn {
-      border: 1px solid var(--primary); background: var(--primary); color: #ffffff;
-      padding: 10px 15px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      min-height: 38px; transition: all 0.15s ease;
-    }
-    .btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-    .btn.secondary { background: var(--surface); color: var(--primary); border-color: var(--line); }
-    .btn.secondary:hover { background: var(--surface-soft); }
-    .btn.ghost { background: var(--surface-soft); color: var(--ink); border-color: var(--line); }
-    .btn.ghost:hover { background: var(--primary-soft); }
-    .btn.danger { background: var(--red-soft); border-color: #f0c2c7; color: var(--red); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-
-    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-
-    .prime { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fcfdfb; }
-    .prime .k { font-size: 11px; color: var(--primary); font-weight: 800; letter-spacing: 0.06em; }
-    .prime h3 { font-size: 15px; margin: 4px 0; }
-    .prime p { font-size: 13px; color: var(--muted); }
-
-    .tag {
-      display: inline-flex; align-items: center; background: var(--surface-soft);
-      color: var(--muted); border-radius: 8px; padding: 4px 8px;
-      font-size: 11px; font-weight: 700; margin: 4px 4px 0 0;
-    }
-    .tag.blue { background: var(--primary-soft); color: var(--primary); }
-    .tag.green { background: var(--teal-soft); color: var(--teal); }
-    .tag.amber { background: var(--amber-soft); color: var(--amber); }
-
-    .field { margin: 16px 0; }
-    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-    .field textarea, .field input, .field select {
-      width: 100%; border: 1px solid var(--line); background: #fcfdfb;
-      border-radius: var(--radius-md); padding: 13px 14px; color: var(--ink); outline: none; line-height: 1.65;
-    }
-    .field textarea { min-height: 156px; resize: vertical; }
-    .field textarea:focus, .field input:focus, .field select:focus {
-      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(31, 92, 71, 0.12); background: #ffffff;
-    }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
-
-    .stepper { display: flex; gap: 6px; margin: 0 0 18px; }
-    .step { flex: 1; height: 6px; border-radius: 99px; background: #dfe7e2; }
-    .step.done { background: var(--primary); }
-    .step.current { background: #75a392; }
-
-    .analysis-item { border: 1px solid var(--line); border-radius: 14px; padding: 15px; margin: 10px 0; background: #fcfdfb; }
-    .analysis-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .analysis-item h3 { font-size: 14px; margin: 0; }
-    .analysis-edit {
-      width: 100%; border: 1px solid var(--line); border-radius: 10px;
-      padding: 10px 12px; font: inherit; font-size: 13px; color: var(--ink);
-      background: #ffffff; margin-top: 8px; min-height: 58px; resize: vertical;
-    }
-    .evidence { font-size: 12px; color: var(--muted); margin-top: 8px; padding: 9px 12px; background: var(--surface-soft); border-radius: 10px; }
-
-    .hypothesis {
-      border-left: 3px solid var(--amber); padding: 12px 14px;
-      background: var(--amber-soft); border-radius: 0 12px 12px 0; margin: 10px 0;
-    }
-    .hypothesis p { font-size: 13px; color: var(--ink); margin-top: 4px; }
-    .hypothesis label { font-size: 12px; color: var(--ink); font-weight: 600; display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-
-    .question { padding: 15px; border: 1px solid var(--line); border-radius: 14px; margin: 10px 0; background: #fcfdfb; }
-    .question strong { font-size: 14px; }
-    .question textarea { min-height: 82px; margin-top: 10px; width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px; background: #ffffff; }
-
-    .experiment { border: 1px solid var(--line); border-radius: 15px; padding: 16px; background: #fcfdfb; }
-    .experiment.selected { border: 2px solid var(--primary); background: var(--primary-soft); padding: 15px; }
-    .experiment h3 { font-size: 15px; margin: 8px 0 6px; }
-    .experiment p { font-size: 13px; color: var(--muted); }
-    .exp-meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
-
-    .empty { padding: 28px 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 15px; background: #fcfdfb; }
-    .empty b { display: block; color: var(--ink); margin-bottom: 4px; }
-
-    .record { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-    .record:last-child { border: 0; }
-    .record h3 { font-size: 14px; margin: 0 0 4px; }
-    .record p { font-size: 12px; color: var(--muted); }
-
-    .status { font-size: 11px; padding: 5px 9px; border-radius: 99px; background: var(--surface-soft); color: var(--muted); font-weight: 800; white-space: nowrap; }
-    .status.active { background: var(--primary-soft); color: var(--primary); }
-    .status.completed { background: var(--teal-soft); color: var(--teal); }
-    .status.reframed { background: var(--amber-soft); color: var(--amber); }
-
-    .alert { padding: 15px 16px; border-radius: 14px; background: var(--red-soft); border: 1px solid #f0c2c7; color: var(--red); font-size: 13px; margin: 14px 0; }
-    .notice { padding: 12px 14px; border-radius: 12px; background: var(--surface-soft); color: var(--muted); font-size: 12px; }
-
-    .consent-box { padding: 16px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--line); margin-top: 14px; }
-    .consent-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink); cursor: pointer; }
-    .consent-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
-
-    .review-box { background: var(--surface-soft); border: 1px solid var(--line); padding: 16px; border-radius: 14px; margin-top: 14px; }
-    .clarity-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
-    .clarity-opt { border: 1px solid var(--line); border-radius: 10px; padding: 9px 6px; text-align: center; font-size: 12px; font-weight: 700; background: #ffffff; cursor: pointer; display: block; }
-    .clarity-opt.picked { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
-    .clarity-opt input { display: none; }
-
-    .clarity-compare {
-      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;
-      background: #fcfdfb; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 14px;
-    }
-    .clarity-compare .arrow { font-weight: 800; color: var(--primary); font-size: 18px; }
-
-    .loop-switcher { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .loop-chip { border: 1px solid var(--line); background: #ffffff; color: var(--muted); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .loop-chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
-
-    .code-preview {
-      background: #18221e; color: #e8efec; border-radius: 12px; padding: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px; overflow: auto; max-height: 240px; white-space: pre; margin-top: 10px;
-    }
-
-    .hidden { display: none !important; }
-    .footer { margin-top: 24px; text-align: center; font-size: 12px; color: var(--muted); }
-    .footer-admin-trigger { border: 0; background: transparent; color: var(--primary); font-size: 12px; font-weight: 700; text-decoration: underline; padding: 0 2px; }
-    .mini-action { border: 0; background: transparent; color: var(--primary); font-size: 12px; font-weight: 750; padding: 6px; }
-    .divider { height: 1px; background: var(--line); margin: 16px 0; }
-
-    @media (max-width: 820px) {
-      .app { padding: 14px 14px 56px; }
-      .layout { grid-template-columns: 1fr; gap: 14px; }
-      .sidebar { position: static; display: flex; overflow-x: auto; padding: 8px; gap: 6px; }
-      .nav-label, .side-note { display: none; }
-      .nav-btn { width: auto; min-width: max-content; padding: 9px 12px; margin: 0; }
-      .page-head h1 { font-size: 22px; }
-      .hero-row { align-items: flex-start; flex-direction: column; }
-      .grid3 { grid-template-columns: 1fr; }
-      .card, .hero { padding: 18px 16px; }
-    }
-
-    @media (max-width: 520px) {
-      .grid2 { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: 1fr; gap: 10px; }
-      .clarity-scale { grid-template-columns: 1fr; }
-      .clarity-compare { grid-template-columns: 1fr; text-align: center; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
     }
   </style>
 </head>
-<body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brandmark">우주</div>
-      <div>
-        GROWTH NAVIGATION
-        <small id="brandSub">나의 성장 내비게이션 · v2.4</small>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span class="pill" id="syncBadge">● 로컬 저장 모드</span>
-      <button type="button" class="btn secondary hidden" id="exitAdminBtn">사용자 화면으로 복귀</button>
-      <button type="button" class="btn ghost" id="exportTop">기록 내보내기</button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar" aria-label="주요 메뉴">
-      <div id="userNavGroup">
-        <div class="nav-label">성장 여정</div>
-        <button type="button" class="nav-btn active" data-page="home"><span class="nav-ico">⌂</span><span>홈 대시보드</span></button>
-        <button type="button" class="nav-btn" data-page="experience"><span class="nav-ico">✎</span><span>1. 경험 · 기록</span></button>
-        <button type="button" class="nav-btn" data-page="analysis"><span class="nav-ico">◈</span><span>2. 분석 · 파악</span></button>
-        <button type="button" class="nav-btn" data-page="reflection"><span class="nav-ico">◎</span><span>3. 반사 · 성찰</span></button>
-        <button type="button" class="nav-btn" data-page="experiment"><span class="nav-ico">↗</span><span>4. 실험 · 작은 실험</span></button>
-        <button type="button" class="nav-btn" data-page="review"><span class="nav-ico">◷</span><span>7일 회고</span></button>
-        <div class="nav-label">내 기록함</div>
-        <button type="button" class="nav-btn" data-page="history"><span class="nav-ico">▤</span><span>성장 기록</span></button>
-      </div>
-      <div id="adminNavGroup" class="hidden">
-        <div class="nav-label">ADMIN CONSOLE</div>
-        <button type="button" class="nav-btn active" data-page="settings"><span class="nav-ico">⚙</span><span>수집 · 연동 설정</span></button>
-        <button type="button" class="nav-btn" data-go="home"><span class="nav-ico">↩</span><span>사용자 앱 보기</span></button>
-      </div>
-      <div class="side-note">작은 행동 하나가 다음 방향을 만듭니다.<br><b>정답보다 다음 실험에 집중해요.</b></div>
-    </aside>
-
-    <main class="main">
-      <section id="page-home" class="page">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">YOUR GROWTH SPACE · v2.4</div>
-            <h1>나의 성장 내비게이션</h1>
-            <p>경험을 돌아보고, 나에게 맞는 작은 실험으로 이어가 보세요.</p>
-          </div>
-        </div>
-        <div class="card hero">
-          <div class="hero-row">
-            <div>
-              <span class="tag blue">GROWTH PRIME · 4C</span>
-              <h2>성장은 정답을 찾는 일이 아니라<br>다음 행동을 발견하는 과정이에요.</h2>
-              <p>최근 경험 하나를 기록하고, 성찰과 작은 실험을 이어가 보세요. 동의하지 않으셔도 브라우저 내에서 자유롭게 이용할 수 있습니다.</p>
-            </div>
-            <button type="button" class="btn" data-go="experience">새 경험 시작하기 →</button>
-          </div>
-        </div>
-
-        <div class="stats">
-          <div class="stat"><strong id="statExperiences">0</strong><span>기록한 경험</span></div>
-          <div class="stat"><strong id="statActive">0</strong><span>진행·조정 중인 실험</span></div>
-          <div class="stat"><strong id="statCompleted">0</strong><span>완료한 회고</span></div>
-        </div>
-
-        <div class="card">
-          <div class="hero-row">
-            <div>
-              <h2>지금 이어갈 성장 루프</h2>
-              <p class="muted">선택한 실험이 있다면 여기에서 바로 회고하거나 이어갈 수 있어요.</p>
-            </div>
-            <button type="button" class="mini-action" data-go="history">전체 기록 보기 →</button>
-          </div>
-          <div id="homeActive" class="empty" style="margin-top:14px">
-            <b>아직 진행 중인 실험이 없어요.</b>첫 경험을 기록하고 작은 실험을 시작해 보세요.
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Growth Prime</h2>
-          <p class="muted" style="margin-bottom:14px">경험을 다섯 가지 관점과 4C 역량으로 살펴봅니다.</p>
-          <div class="grid3">
-            <div class="prime"><div class="k">01 · MOTIVATION</div><h3>동기</h3><p>무엇을 원했고, 왜 중요했나요?</p></div>
-            <div class="prime"><div class="k">02 · RELATIONSHIP</div><h3>관계</h3><p>누구와 연결되고 영향을 주고받았나요?</p></div>
-            <div class="prime"><div class="k">03 · ENVIRONMENT</div><h3>환경</h3><p>어떤 조건이 행동에 영향을 주었나요?</p></div>
-            <div class="prime"><div class="k">04 · ROLE</div><h3>역할</h3><p>어떤 책임과 역할을 맡았나요?</p></div>
-            <div class="prime"><div class="k">05 · ACTION</div><h3>행동</h3><p>실제로 무엇을 했고 무엇을 미뤘나요?</p></div>
-            <div class="prime"><div class="k">4C COMPETENCIES</div><h3>4C 역량</h3><p>비판적 사고·창의성·의사소통·협업</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="page-experience" class="page hidden">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">STEP 01 · EXPERIENCE</div>
-            <h1>최근 경험을 기록해요</h1>
-            <p>잘한 일이나 어려웠던 일 모두 괜찮아요. 실제로 있었던 일을 편하게 적어주세요.</p>
-          </div>
-        </div>
-        <div class="stepper"><i class="step current"></i><i class="step"></i><i class="step"></i><i class="step"></i></div>
-        <div class="card">
-          <h2>어떤 경험이 있었나요?</h2>
-          <p class="muted">상황, 내가 한 행동, 어려웠던 점, 결과 등을 기억나는 만큼 작성해 주세요.</p>
-          <div class="field">
-            <label for="experienceText">나의 경험</label>
-            <textarea id="experienceText" placeholder="예: 팀 프로젝트 발표를 준비했다. 자료를 정리하는 데 시간을 많이 썼지만, 팀원들과 핵심 주장을 합의하는 일은 뒤로 미뤘다. 발표가 가까워지면서 방향을 다시 맞추느라 시간이 부족했다."></textarea>
-            <div class="hint">최소한의 사실만 적어도 괜찮아요. 실명, 연락처 등 민감한 개인정보는 적지 마세요.</div>
-          </div>
-          <div class="consent-box">
-            <label class="consent-row">
-              <input type="checkbox" id="consentCheckbox" />
-              <span>
-                <b>[선택] 파일럿 연구·서비스 개선을 위한 기록 전송에 동의합니다.</b><br>
-                <span class="muted">동의 체크 시 입력하신 경험 내용과 성장 기록이 운영자 수집 시트로 바로 전송됩니다. 미동의 시에도 브라우저(localStorage)에서 동일하게 이용 가능합니다.</span>
-              </span>
-            </label>
-            <div class="grid2" style="margin-top:12px">
-              <div class="field" style="margin:0">
-                <label for="participantCodeInput">참여자 별칭 / 코드 (선택)</label>
-                <input id="participantCodeInput" placeholder="예: pilot_01 (비워두면 익명 코드 자동 생성)" />
-              </div>
-              <div class="field" style="margin:0">
-                <label>현재 기록 보관 상태</label>
-                <div class="notice" id="consentStatusNote">로컬 전용 모드 (외부 전송 안 함)</div>
-              </div>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn" id="analyzeBtn">경험 분석하기 →</button>
-            <button type="button" class="btn ghost" id="fillSampleBtn">예시 문장 채우기</button>
-            <button type="button" class="btn ghost" id="clearInput">내용 지우기</button>
-          </div>
-        </div>
-        <div id="safetyPanel" class="alert hidden">
-          <b>안전 안내가 필요할 수 있어요.</b>
-          <p style="margin-top:6px">지금은 성장 분석이나 행동 실험을 진행하지 않고 외부로도 전송하지 않을게요. 혼자 감당하기 어렵다면 믿을 수 있는 어른이나 전문 지원에 바로 알려주세요. 청소년상담 1388, 긴급 상황 112 또는 119, 자살예방상담전화 109, 정신건강상담전화 1577-0199를 이용할 수 있습니다.</p>
-          <button type="button" class="btn secondary" id="dismissSafety" style="margin-top:10px">안내 확인</button>
-        </div>
-      </section>
-
-      <section id="page-analysis" class="page hidden">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">STEP 02 · GROWTH ANALYSIS</div>
-            <h1>경험을 다섯 관점으로 살펴봐요</h1>
-            <p>입력 단서에 기반한 규칙형 분석 초안입니다. 맞지 않는 부분은 직접 수정할 수 있어요.</p>
-          </div>
-          <span class="pill">성찰 초안</span>
-        </div>
-        <div class="stepper"><i class="step done"></i><i class="step current"></i><i class="step"></i><i class="step"></i></div>
-        <div id="analysisContent"><div class="empty"><b>아직 분석한 경험이 없어요.</b>먼저 경험을 입력해 주세요.</div></div>
-        <div class="btn-row">
-          <button type="button" class="btn" id="toReflection">성찰 질문 확인하기 →</button>
-          <button type="button" class="btn ghost" data-go="experience">경험 수정</button>
-        </div>
-      </section>
-
-      <section id="page-reflection" class="page hidden">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">STEP 03 · REFLECTION</div>
-            <h1>나에게 질문해 봐요</h1>
-            <p>정답을 찾기보다 내가 놓쳤을 수 있는 관점을 살펴보세요.</p>
-          </div>
-        </div>
-        <div class="stepper"><i class="step done"></i><i class="step done"></i><i class="step current"></i><i class="step"></i></div>
-        <div class="card">
-          <h2>성찰 질문</h2>
-          <p class="muted">답하고 싶은 질문에 편하게 적어주세요. 모든 질문에 답하지 않아도 됩니다.</p>
-          <div id="reflectionQuestions"><div class="empty">먼저 경험 분석을 완료해 주세요.</div></div>
-          <div class="btn-row"><button type="button" class="btn" id="saveReflection">답변 저장하고 실험 보기 →</button></div>
-        </div>
-      </section>
-
-      <section id="page-experiment" class="page hidden">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">STEP 04 · SMALL EXPERIMENT</div>
-            <h1>작은 실험 하나를 선택해요</h1>
-            <p>큰 변화보다 7일 이내에 시도할 수 있는 구체적인 행동이 중요해요.</p>
-          </div>
-        </div>
-        <div class="stepper"><i class="step done"></i><i class="step done"></i><i class="step done"></i><i class="step current"></i></div>
-        <div class="card">
-          <h2>나에게 맞는 실험 제안</h2>
-          <p class="muted">입력한 상황 단서를 바탕으로 제안된 실험입니다. 부담스럽다면 행동을 더 작게 바꿔도 됩니다.</p>
-          <div id="experimentList" class="grid3" style="margin-top:15px"><div class="empty">먼저 성찰을 완료해 주세요.</div></div>
-          <div class="field">
-            <label for="experimentNote">내가 조정하고 싶은 내용 (선택)</label>
-            <input id="experimentNote" placeholder="예: 15분 대신 5분만 해보기" />
-          </div>
-          <div class="review-box">
-            <label style="display:block;font-size:13px;font-weight:750;margin-bottom:4px">실험 전 자기이해 명확도 점검</label>
-            <p class="muted">지금 내가 무엇을 왜 해보려는지 스스로 설명할 수 있는 정도를 선택해 주세요.</p>
-            <div class="clarity-scale" id="preClarityScale"></div>
-            <input id="preClarityStatement" style="margin-top:10px" placeholder="한 줄 정리 (선택): 지금 내가 해볼 행동은 ____ 이다." />
-          </div>
-          <div class="btn-row"><button type="button" class="btn" id="chooseExperiment">이 실험으로 시작하기 →</button></div>
-        </div>
-      </section>
-
-      <section id="page-review" class="page hidden">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">7-DAY REVIEW</div>
-            <h1>실험을 돌아봐요</h1>
-            <p>실행 여부와 관계없이, 실제로 알게 된 점을 다음 행동으로 연결합니다.</p>
-          </div>
-        </div>
-        <div id="reviewSwitcher" class="loop-switcher hidden"></div>
-        <div id="reviewContent"><div class="empty"><b>회고할 실험이 없어요.</b>작은 실험을 먼저 선택해 주세요.</div></div>
-      </section>
-
-      <section id="page-history" class="page hidden">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">MY GROWTH JOURNAL</div>
-            <h1>나의 성장 기록</h1>
-            <p>경험과 실험을 모아보고 어느 단계든 다시 열어 이어갈 수 있어요.</p>
-          </div>
-          <button type="button" class="btn secondary" id="exportHistory">JSON 내보내기 ↓</button>
-        </div>
-        <div class="card">
-          <div class="hero-row">
-            <div>
-              <h2>전체 기록</h2>
-              <p class="muted">기록을 열면 당시 분석·성찰·실험·회고 상태가 모두 복원됩니다.</p>
-            </div>
-            <button type="button" class="mini-action" id="importHint">저장 안내</button>
-          </div>
-          <div id="historyList" style="margin-top:12px"><div class="empty">아직 기록이 없습니다.</div></div>
-        </div>
-        <div class="card">
-          <h2>데이터 관리</h2>
-          <p class="muted">데이터는 현재 브라우저의 localStorage에 저장됩니다. 브라우저 데이터 삭제 전 JSON으로 백업해 주세요.</p>
-          <div class="btn-row">
-            <button type="button" class="btn secondary" id="exportData">백업 파일 다운로드</button>
-            <button type="button" class="btn danger" id="resetData">모든 기록 초기화</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="page-settings" class="page hidden">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">ADMIN MODE · TELEMETRY &amp; SCHEMA</div>
-            <h1>운영자 수집 · 연동 콘솔</h1>
-            <p>운영자 모드(#admin 또는 운영자 진입)로만 열리는 필수 관리 화면입니다.</p>
-          </div>
-          <button type="button" class="btn secondary" data-go="home">← 사용자 화면으로 돌아가기</button>
-        </div>
-        <div class="card">
-          <h2>1. Google Sheets 웹앱(Apps Script) 연동</h2>
-          <p class="muted">사용자가 동의하고 위기 차단에 해당하지 않을 때 표준 JSON(v2.1)이 즉시 전송됩니다. (모든 사용자에게 동일 적용하려면 아래 URL을 코드의 DEFAULT_WEBHOOK_URL에도 동일하게 반영하세요.)</p>
-          <div class="field">
-            <label for="webhookUrlInput">수집 엔드포인트 URL (Google Apps Script Web App URL)</label>
-            <input id="webhookUrlInput" placeholder="https://script.google.com/macros/s/....../exec" />
-          </div>
-          <div class="grid2">
-            <div class="field" style="margin:0">
-              <label for="adminPinInput">운영자 모드 PIN (선택)</label>
-              <input id="adminPinInput" type="password" placeholder="비워두면 PIN 없이 즉시 진입" />
-            </div>
-            <div class="field" style="margin:0">
-              <label>진입 방법 안내</label>
-              <div class="notice">주소 뒤에 <b>#admin</b>을 붙이거나 하단 <b>운영자 모드</b> 문구를 클릭해 진입하세요.</div>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn" id="saveSettingsBtn">연동 · 보안 설정 저장</button>
-            <button type="button" class="btn secondary" id="testWebhookBtn">테스트 JSON 전송하기</button>
-          </div>
-          <div id="telemetryLogStatus" class="notice" style="margin-top:12px">최근 전송 이력: 아직 전송된 기록이 없습니다.</div>
-        </div>
-
-        <div class="card">
-          <h2>2. 표준 JSON 페이로드 미리보기 (schema_version: 2.1)</h2>
-          <p class="muted">동의 즉시(`consent_granted`), 분석 완료(`experience_analyzed`), 성찰 저장(`reflection_saved`), 실험 시작(`experiment_started`), 7일 회고 완료(`review_completed`) 시 전송되는 JSON 구조입니다.</p>
-          <div class="code-preview" id="jsonPayloadPreview">{}</div>
-        </div>
-
-        <div class="card">
-          <h2>3. Google Sheets에 붙여넣을 Apps Script 코드</h2>
-          <p class="muted">구글 스프레드시트 상단 메뉴 <b>확장 프로그램 → Apps Script</b>에 붙여넣고 <b>웹 앱(실행: 나 / 액세스 권한: 모든 사용자)</b>으로 배포하세요.</p>
-          <div class="code-preview" id="appsScriptGuide">function doGet(e) {
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, service: "growth-navigation-collector", version: "2.4" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      "recorded_at", "schema_version", "participant_code", "consent_given",
-      "event_type", "experience_id", "raw_text", "growth_prime_json",
-      "blind_spots_confirmed_count", "loop_id", "status",
-      "selected_experiment_title", "custom_note",
-      "pre_clarity_score", "pre_clarity_statement",
-      "review_completed", "review_barrier", "review_observation",
-      "review_next_adjustment", "post_clarity_score", "post_clarity_statement",
-      "full_payload_json"
-    ]);
-  }
-  var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-  var data = JSON.parse(rawBody);
-  var exp = data.experience || {};
-  var loop = data.loop || {};
-  var sel = loop.selected_experiment || {};
-  var pre = loop.pre_clarity || {};
-  var rev = loop.review || {};
-  var post = rev.post_clarity || {};
-
-  sheet.appendRow([
-    data.recorded_at || new Date().toISOString(),
-    data.schema_version || "2.1",
-    data.participant_code || "",
-    data.consent_given === true,
-    data.event_type || "",
-    exp.experience_id || "",
-    exp.raw_text || "",
-    JSON.stringify(exp.growth_prime || {}),
-    exp.blind_spots_confirmed_count || 0,
-    loop.loop_id || "",
-    loop.status || "",
-    sel.title || "",
-    sel.custom_note || "",
-    pre.score || "",
-    pre.statement || "",
-    rev.completed || "",
-    rev.barrier || "",
-    rev.observation || "",
-    rev.next_adjustment || "",
-    post.score || "",
-    post.statement || "",
-    JSON.stringify(data)
-  ]);
-
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div class="footer">
-    GROWTH NAVIGATION v2.4 · JSON SCHEMA v2.1 · 기록은 이 브라우저에 저장되며 동의 시에만 외부 전송됩니다. ·
-    <button type="button" class="footer-admin-trigger" id="openAdminTrigger">운영자 모드</button>
-  </div>
-</div>
-
-<script>
-'use strict';
-const APP_VERSION = '2.4';
-const SCHEMA_VERSION = '2.1';
-const STORAGE_KEY = 'growth-navigation-mvp-v2_4';
-const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz2TRqkxGJSrnyBPad6InlO0eQ4BpngvvOmmpwQX_Znq7pwoMKgaZNiSBQFKNgMyUuM/exec';
-const DEFAULT_ADMIN_PIN = '여기에원하는PIN입력'; // 예: '0925'
-  const PRIME = [
-  ['motivation', '동기', 'MOTIVATION'],
-  ['relationship', '관계', 'RELATIONSHIP'],
-  ['environment', '환경', 'ENVIRONMENT'],
-  ['role', '역할', 'ROLE'],
-  ['action', '행동', 'ACTION']
-];
-const CLARITY_LABELS = ['1 · 매우 막연함', '2 · 조금 막연함', '3 · 보통', '4 · 비교적 분명함', '5 · 아주 분명함'];
-
-function generateAnonCode() {
-  return 'pilot_' + Math.random().toString(36).slice(2, 8);
-}
-
-function resolveWebhookUrl(customUrl) {
-  const trimmed = (customUrl || '').trim();
-  return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(trimmed)
-    ? trimmed
-    : DEFAULT_WEBHOOK_URL;
-}
-
-const state = {
-  experiences: [],
-  loops: [],
-  currentId: null,
-  analysis: null,
-  answers: [],
-  selectedExperiment: null,
-  telemetry: {
-    consent_given: false,
-    participant_code: generateAnonCode(),
-    webhook_url: DEFAULT_WEBHOOK_URL,
-    admin_pin: '',
-    last_sent_at: null,
-    last_event: null,
-    last_status: '미전송'
-  }
-};
-
-let isAdminMode = false;
-
-const $ = (s) => document.querySelector(s);
-const $$ = (s) => [...document.querySelectorAll(s)];
-
-function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  updateSyncUI();
-  renderHome();
-  renderHistory();
-  renderReview();
-  renderJsonPreview();
-}
-
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('growth-navigation-mvp-v4');
-    const x = JSON.parse(raw);
-    if (x && Array.isArray(x.experiences)) {
-      Object.assign(state, x);
-      state.telemetry = {
-        consent_given: Boolean(x.telemetry?.consent_given),
-        participant_code: x.telemetry?.participant_code || generateAnonCode(),
-        webhook_url: resolveWebhookUrl(x.telemetry?.webhook_url),
-       admin_pin: x.telemetry?.admin_pin || DEFAULT_ADMIN_PIN,
-        last_sent_at: x.telemetry?.last_sent_at || null,
-        last_event: x.telemetry?.last_event || null,
-        last_status: x.telemetry?.last_status || '미전송'
-      };
-    } else {
-      state.telemetry.webhook_url = DEFAULT_WEBHOOK_URL;
-    }
-  } catch (e) {
-    console.warn('저장 데이터 복구 실패', e);
-    state.telemetry.webhook_url = DEFAULT_WEBHOOK_URL;
-  }
-}
-
-function esc(v = '') {
-  return String(v).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-}
-
-function today() {
-  const now = new Date();
-  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  return kst.toISOString().replace('Z', '+09:00');
-}
-function plusDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString(); }
-function fmt(d) { return d ? new Date(d).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : '-'; }
-function currentExperience() { return state.experiences.find((x) => x.id === state.currentId); }
-function currentLoop() { return state.loops.find((x) => x.experience_id === state.currentId); }
-
-function applyAdminChrome() {
-  $('#userNavGroup').classList.toggle('hidden', isAdminMode);
-  $('#adminNavGroup').classList.toggle('hidden', !isAdminMode);
-  $('#exitAdminBtn').classList.toggle('hidden', !isAdminMode);
-  $('#brandSub').textContent = isAdminMode ? '운영자 수집 · 연동 모드 · v' + APP_VERSION : '나의 성장 내비게이션 · v' + APP_VERSION;
-  if (isAdminMode) {
-    $$('#adminNavGroup .nav-btn[data-page="settings"]').forEach((b) => b.classList.add('active'));
-  }
-}
-
-function enterAdminMode(skipPrompt = false) {
-  const savedPin = (state.telemetry.admin_pin || DEFAULT_ADMIN_PIN || '').trim();
-  if (savedPin && !skipPrompt) {
-    const inputPin = window.prompt('운영자 모드 PIN을 입력하세요.');
-    if (inputPin === null) return false;
-    if (inputPin.trim() !== savedPin) {
-      alert('PIN이 일치하지 않습니다.');
-      return false;
-    }
-  }
-  isAdminMode = true;
-  if (location.hash !== '#admin') {
-    history.replaceState(null, '', '#admin');
-  }
-  applyAdminChrome();
-  $$('.page').forEach((p) => p.classList.add('hidden'));
-  $('#page-settings')?.classList.remove('hidden');
-  renderJsonPreview();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  return true;
-}
-
-function exitAdminMode() {
-  isAdminMode = false;
-  if (location.hash === '#admin') {
-    history.replaceState(null, '', location.pathname + location.search);
-  }
-  applyAdminChrome();
-  go('home');
-}
-
-function go(page) {
-  if (page === 'settings' && !isAdminMode) {
-    enterAdminMode(false);
-    return;
-  }
-  if (page !== 'settings' && isAdminMode) {
-    isAdminMode = false;
-    if (location.hash === '#admin') {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
-    applyAdminChrome();
-  }
-  $$('.page').forEach((p) => p.classList.add('hidden'));
-  $('#page-' + page)?.classList.remove('hidden');
-  $$('#userNavGroup .nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
-  if (page === 'home') renderHome();
-  if (page === 'history') renderHistory();
-  if (page === 'review') renderReview();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-go]');
-  if (b) { go(b.dataset.go); return; }
-  const n = e.target.closest('[data-page]');
-  if (n) { go(n.dataset.page); }
-});
-
-window.addEventListener('hashchange', () => {
-  if (location.hash === '#admin') enterAdminMode(false);
-  else if (isAdminMode) exitAdminMode();
-});
-
-$('#openAdminTrigger').addEventListener('click', () => enterAdminMode(false));
-$('#exitAdminBtn').addEventListener('click', exitAdminMode);
-
-function hasPossibleCrisis(text) {
-  const terms = ['죽고 싶', '자살하고 싶', '스스로 목숨', '나를 해치', '자해하고', '죽어버리고 싶'];
-  return terms.some((t) => (text || '').includes(t));
-}
-
-function updateSyncUI() {
-  const consent = Boolean(state.telemetry?.consent_given);
-  const url = resolveWebhookUrl(state.telemetry?.webhook_url);
-  const badge = $('#syncBadge');
-  const note = $('#consentStatusNote');
-  if ($('#consentCheckbox')) $('#consentCheckbox').checked = consent;
-  if ($('#participantCodeInput')) $('#participantCodeInput').value = state.telemetry.participant_code || '';
-  if ($('#webhookUrlInput')) $('#webhookUrlInput').value = url;
-  if ($('#adminPinInput')) $('#adminPinInput').value = state.telemetry.admin_pin || '';
-
-  if (isAdminMode) {
-    badge.textContent = '● 운영자 모드';
-    badge.className = 'pill admin';
-  } else if (consent && url) {
-    badge.textContent = '● 동의 시 즉시 전송 활성';
-    badge.className = 'pill';
-  } else {
-    badge.textContent = '● 로컬 저장 모드';
-    badge.className = 'pill';
-  }
-
-  if (note) {
-    if (consent && url) {
-      note.textContent = `동의 완료 · ${state.telemetry.participant_code} 코드로 즉시 전송 활성`;
-    } else {
-      note.textContent = '로컬 전용 모드 (외부 전송 안 함)';
-    }
-  }
-
-  if ($('#telemetryLogStatus')) {
-    $('#telemetryLogStatus').textContent = state.telemetry.last_sent_at
-      ? `최근 전송 이력: ${fmt(state.telemetry.last_sent_at)} · 이벤트(${state.telemetry.last_event}) · 상태(${state.telemetry.last_status})`
-      : '최근 전송 이력: 아직 전송된 기록이 없습니다.';
-  }
-}
-
-function getDraftExperienceSnapshot() {
-  const draftText = ($('#experienceText')?.value || '').trim();
-  const existing = currentExperience();
-  if (existing) return existing;
-  if (!draftText) return null;
-  return {
-    id: 'exp_draft_live',
-    created_at: today(),
-    raw_text: draftText,
-    growth_prime: null,
-    blind_spots: [],
-    reflection_answers: []
-  };
-}
-
-function buildTelemetryPayload(eventType, exp, loop) {
-  return {
-    app_version: APP_VERSION,
-    schema_version: SCHEMA_VERSION,
-    participant_code: (state.telemetry.participant_code || generateAnonCode()).trim(),
-    consent_given: Boolean(state.telemetry.consent_given),
-    event_type: eventType,
-    recorded_at: today(),
-    experience: exp ? {
-      experience_id: exp.id,
-      created_at: exp.created_at,
-      raw_text: exp.raw_text,
-      growth_prime: exp.growth_prime || null,
-      blind_spots_confirmed_count: (exp.blind_spots || []).filter((b) => b.user_confirmed).length,
-      reflection_answers: exp.reflection_answers || []
-    } : null,
-    loop: loop ? {
-      loop_id: loop.id,
-      parent_loop_id: loop.parent_loop_id || null,
-      status: loop.status,
-      started_at: loop.started_at || null,
-      target_review_date: loop.target_review_date || null,
-      selected_experiment: loop.selected_experiment ? {
-        title: loop.selected_experiment.title,
-        duration: loop.selected_experiment.duration,
-        action: loop.selected_experiment.action,
-        c: loop.selected_experiment.c || [],
-        custom_note: loop.selected_experiment.custom_note || ''
-      } : null,
-      pre_clarity: loop.pre_clarity || { score: null, statement: '' },
-      review: loop.review ? {
-        completed: loop.review.completed,
-        barrier: loop.review.barrier,
-        observation: loop.review.observation,
-        next_adjustment: loop.review.next_adjustment,
-        reviewed_at: loop.review.reviewed_at,
-        post_clarity: loop.review.post_clarity || { score: null, statement: '' }
-      } : null
-    } : null
-  };
-}
-
-async function sendTelemetry(eventType, exp, loop, forceTest = false) {
-  const activeExp = exp || getDraftExperienceSnapshot();
-  if (activeExp && (activeExp.safety_status === 'halted_alert' || hasPossibleCrisis(activeExp.raw_text || ''))) {
-    return { skipped: true, reason: 'safety_blocked' };
-  }
-  if (!forceTest && !state.telemetry.consent_given) {
-    return { skipped: true, reason: 'no_consent' };
-  }
-  const url = resolveWebhookUrl(state.telemetry.webhook_url);
-  const payload = buildTelemetryPayload(eventType, activeExp, loop || currentLoop() || null);
-  try {
-    await fetch(url, {
-      method: 'POST',
-      mode: 'no-cors',
-      keepalive: true,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    state.telemetry.last_sent_at = today();
-    state.telemetry.last_event = eventType;
-    state.telemetry.last_status = '즉시 전송 완료';
-    persist();
-    return { ok: true, payload };
-  } catch (err) {
-    console.warn('텔레메트리 전송 오류:', err);
-    state.telemetry.last_sent_at = today();
-    state.telemetry.last_event = eventType;
-    state.telemetry.last_status = '전송 실패 (로컬 보존됨)';
-    persist();
-    return { ok: false, error: err };
-  }
-}
-
-function renderJsonPreview() {
-  const el = $('#jsonPayloadPreview');
-  if (!el) return;
-  const exp = currentExperience() || state.experiences[0] || {
-    id: 'exp_sample_01',
-    created_at: today(),
-    raw_text: '팀 프로젝트 발표를 준비했다. 핵심 주장을 합의하는 일을 뒤로 미뤄 발표 직전에 시간이 부족했다.',
-    growth_prime: {
-      motivation: { value: '목표를 준비하거나 완수하는 것이 중요했던 상황으로 보여요.', confidence: 'medium' },
-      relationship: { value: '다른 사람과의 역할 또는 의견 조율이 관련된 경험일 수 있어요.', confidence: 'medium' },
-      environment: { value: '시간이나 부담 같은 주변 조건이 행동에 영향을 주었을 가능성이 있어요.', confidence: 'medium' },
-      role: { value: '팀 안에서 맡은 책임과 기대 역할을 확인해 보면 좋겠어요.', confidence: 'low' },
-      action: { value: '특정 행동을 미루거나 실행하지 못한 지점이 있었던 것으로 보여요.', confidence: 'medium' }
-    },
-    blind_spots: [{ hypothesis: '역할 확인 과정이 충분했는지 살펴볼 수 있어요.', user_confirmed: true }],
-    reflection_answers: []
-  };
-  const loop = state.loops.find((x) => x.experience_id === exp.id) || {
-    id: 'loop_sample_01',
-    status: 'active',
-    started_at: today(),
-    target_review_date: plusDays(today(), 7),
-    selected_experiment: {
-      title: '50% 초안 짧은 확인 대화',
-      duration: '10분 · 1회',
-      action: '초안 상태에서 핵심 질문 1가지만 10분 확인하기',
-      c: ['의사소통', '협업'],
-      custom_note: '5분만 먼저 공유해보기'
-    },
-    pre_clarity: { score: 3, statement: '초안 단계에서 핵심 방향을 먼저 맞춰본다.' },
-    review: null
-  };
-  el.textContent = JSON.stringify(buildTelemetryPayload(loop.review ? 'review_completed' : 'experiment_started', exp, loop), null, 2);
-}
-
-const MockAIProvider = {
-  analyzeExperience(raw) {
-    const t = raw.toLowerCase();
-    const hasTeam = /팀|동료|친구|가족|선생님|상대|회의|협업|발표/.test(t);
-    const hasDelay = /미뤘|미루|늦게|못했|하지 못|망설|피했|뒤로/.test(t);
-    const hasPlan = /계획|목표|준비|과제|프로젝트|공부/.test(t);
-    const hasPressure = /시간|마감|부담|긴장|걱정|압박/.test(t);
-    const hasPriority = /방향|핵심|우선|선택|결정|정리/.test(t);
-    const picks = [];
-
-    const vals = {
-      motivation: {
-        value: hasPlan ? '목표를 준비하거나 완수하는 것이 중요했던 상황으로 보여요.' : '이 경험에서 중요하게 여긴 것이 무엇인지 더 확인하면 좋겠어요.',
-        evidence: hasPlan ? '입력에서 목표·준비·과제와 관련된 표현을 확인했어요.' : '동기나 목표를 직접 설명한 문장이 충분하지 않아요.',
-        confidence: hasPlan ? 'medium' : 'low'
-      },
-      relationship: {
-        value: hasTeam ? '다른 사람과의 역할 또는 의견 조율이 관련된 경험일 수 있어요.' : '관계의 영향은 현재 입력만으로 판단하기 어려워요.',
-        evidence: hasTeam ? '팀·사람·발표 등 관계를 나타내는 표현이 있어요.' : '함께한 사람이나 관계에 대한 구체적인 언급이 없어요.',
-        confidence: hasTeam ? 'medium' : 'low'
-      },
-      environment: {
-        value: hasPressure ? '시간이나 부담 같은 주변 조건이 행동에 영향을 주었을 가능성이 있어요.' : '행동에 영향을 준 환경 조건을 추가로 살펴볼 필요가 있어요.',
-        evidence: hasPressure ? '시간·마감·부담 관련 표현이 있어요.' : '시간, 장소, 자원 등의 조건이 충분히 드러나지 않았어요.',
-        confidence: hasPressure ? 'medium' : 'low'
-      },
-      role: {
-        value: hasTeam ? '팀 안에서 맡은 책임과 기대 역할을 확인해 보면 좋겠어요.' : '이 상황에서 스스로 맡았던 역할과 책임을 더 구체화해 볼 수 있어요.',
-        evidence: hasTeam ? '함께한 사람 또는 공동 활동에 대한 언급이 있어요.' : '역할과 책임을 직접 설명한 문장이 부족해요.',
-        confidence: 'low'
-      },
-      action: {
-        value: hasDelay ? '특정 행동을 미루거나 실행하지 못한 지점이 있었던 것으로 보여요.' : '실제로 시도한 행동과 그 결과를 구분해 정리하면 좋겠어요.',
-        evidence: hasDelay ? '미룸·지연·실행하지 못함을 나타내는 표현이 있어요.' : '행동의 순서와 결과를 더 구체적으로 알면 분석이 정확해져요.',
-        confidence: hasDelay ? 'medium' : 'low'
-      }
-    };
-
-    if (hasDelay) picks.push({ hypothesis: '중요한 행동을 미룬 이유가 의지의 문제인지, 시작 조건이나 우선순위의 문제인지 아직 구분되지 않았어요.', evidence: '입력에 미룸 또는 실행 지연을 나타내는 표현이 있습니다.' });
-    if (hasTeam) picks.push({ hypothesis: '다른 사람과 기대나 역할을 확인하는 과정이 충분했는지 살펴볼 수 있어요.', evidence: '입력에 팀·사람·발표 등 관계 관련 표현이 있습니다.' });
-    if (hasPressure) picks.push({ hypothesis: '시간이나 부담을 줄일 수 있는 조건을 조정할 여지가 있었는지 확인해 볼 수 있어요.', evidence: '입력에 시간·마감·부담 관련 표현이 있습니다.' });
-    if (hasPriority) picks.push({ hypothesis: '세부 작업에 들어가기 전에 핵심 방향을 먼저 고정했는지 점검해 볼 수 있어요.', evidence: '입력에 방향·핵심·정리·선택 관련 표현이 있습니다.' });
-    if (!picks.length) picks.push({ hypothesis: '경험에서 가장 중요한 선택의 순간이 무엇이었는지 다시 살펴보면 좋겠어요.', evidence: '현재 입력만으로 반복 패턴이나 회피 지점을 단정할 수 없습니다.' });
-
-    const questions = [
-      hasDelay ? '그 행동을 미루게 된 가장 구체적인 이유나 조건은 무엇이었나요?' : '이 경험에서 가장 중요했던 선택은 무엇이었나요?',
-      hasTeam ? '함께한 사람들과 기대나 역할을 확인했다면 무엇이 달라졌을까요?' : '주변 환경이나 다른 사람의 도움이 행동에 어떤 영향을 주었나요?',
-      hasPriority ? '다음에 비슷한 상황이 오면 어떤 기준으로 우선순위를 정하고 싶나요?' : '다음에 같은 상황이 온다면 가장 작게 바꿔볼 행동은 무엇인가요?'
-    ];
-
-    const pool = [];
-    if (hasPriority || hasPlan) {
-      pool.push({ title: '핵심 한 문장 먼저 쓰기', desc: '세부 작업이나 꾸미기 전에 이번 과제의 핵심 주장·목표를 한 문장으로 먼저 적습니다.', action: '작업 시작 전 10분간 핵심 문장 1~2줄 작성', duration: '10분 · 1회', c: ['비판적 사고'], why: '방향을 먼저 고정하면 불필요한 수정을 줄일 수 있어요.' });
-    }
-    if (hasTeam) {
-      pool.push({ title: '50% 초안 짧은 확인 대화', desc: '완성할 때까지 혼자 끌어안지 않고 중간 상태에서 상대 1명에게 방향을 확인합니다.', action: '초안 상태에서 핵심 질문 1가지만 10분 확인하기', duration: '10분 · 1회', c: ['의사소통', '협업'], why: '혼자 추측하던 기대치 차이를 초기에 맞출 수 있어요.' });
-    }
-    if (hasDelay) {
-      pool.push({ title: '5분 최소 단위 착수 실험', desc: '미뤄졌던 행동을 가장 작은 첫 단계로 쪼개고 타이머 5분만 켜서 시작해 봅니다.', action: '정해 둔 시간에 5분 동안 첫 단계만 실행', duration: '5분 · 1회', c: ['비판적 사고'], why: '시작 장벽의 실제 원인이 무엇인지 바로 관찰할 수 있어요.' });
-    }
-    if (hasPressure) {
-      pool.push({ title: '할 일 3개 중 1개 덜어내기', desc: '마감 압박을 줄이기 위해 오늘 할 일 중 하나를 의도적으로 뒤로 미루거나 축소합니다.', action: '오늘 목록에서 1개 항목을 축소·보류 표시하기', duration: '5분 · 1회', c: ['창의성', '비판적 사고'], why: '시간 제약을 직접 조정하는 감각을 확인할 수 있어요.' });
-    }
-    const fallbackPool = [
-      { title: '기준 한 문장 점검', desc: '행동을 시작하기 전 이번 시도에서 확인하고 싶은 기준 한 가지를 적어둡니다.', action: '확인 기준 한 문장 작성 후 15분 행동', duration: '15분 · 1회', c: ['비판적 사고', '창의성'], why: '결과보다 관찰 포인트를 분명하게 만들 수 있어요.' },
-      { title: '짧은 피드백 요청하기', desc: '주변 사람 한 명에게 내가 고민 중인 지점 한 가지만 10분 안에 물어봅니다.', action: '구체적인 질문 1개로 10분 대화 요청', duration: '10분 · 1회', c: ['의사소통', '협업'], why: '혼자 생각할 때 놓치던 시선을 얻을 수 있어요.' },
-      { title: '15분 조건 바꿔 시도하기', desc: '평소와 다른 시간대나 장소에서 가장 작은 단위의 행동을 15분만 실행해 봅니다.', action: '환경 조건 1가지를 바꿔 15분 실행', duration: '15분 · 1회', c: ['창의성'], why: '환경 변화가 실행에 미치는 영향을 비교할 수 있어요.' }
-    ];
-    for (const item of fallbackPool) {
-      if (pool.length >= 3) break;
-      if (!pool.some((p) => p.title === item.title)) pool.push(item);
-    }
-
-    return { prime: vals, blindSpots: picks.slice(0, 3), questions, experiments: pool.slice(0, 3), source: 'mock-rules-v2.4' };
-  }
-};
-
-function renderClarityScale(containerId, inputName, selectedVal) {
-  const el = $(containerId);
-  if (!el) return;
-  el.innerHTML = CLARITY_LABELS.map((label, idx) => {
-    const v = idx + 1;
-    const picked = Number(selectedVal) === v;
-    return `<label class="clarity-opt ${picked ? 'picked' : ''}"><input type="radio" name="${inputName}" value="${v}" ${picked ? 'checked' : ''}>${label}</label>`;
-  }).join('');
-  el.querySelectorAll(`input[name="${inputName}"]`).forEach((r) => {
-    r.addEventListener('change', () => renderClarityScale(containerId, inputName, Number(r.value)));
-  });
-}
-
-async function analyze() {
-  const raw = $('#experienceText').value.trim();
-  if (raw.length < 12) {
-    alert('경험을 조금 더 구체적으로 적어주세요. (12자 이상)');
-    return;
-  }
-  if (hasPossibleCrisis(raw)) {
-    $('#safetyPanel').classList.remove('hidden');
-    return;
-  }
-  $('#safetyPanel').classList.add('hidden');
-
-  const analysis = MockAIProvider.analyzeExperience(raw);
-  const expId = 'exp_' + Date.now();
-  const exp = {
-    id: expId,
-    created_at: today(),
-    raw_text: raw,
-    growth_prime: analysis.prime,
-    blind_spots: analysis.blindSpots.map((x) => ({ ...x, user_confirmed: false })),
-    reflection_questions: analysis.questions,
-    reflection_answers: [],
-    safety_status: 'normal',
-    ai_provider: analysis.source,
-    app_version: APP_VERSION,
-    schema_version: SCHEMA_VERSION
-  };
-  const newLoop = {
-    id: 'loop_' + Date.now(),
-    experience_id: exp.id,
-    status: 'proposed',
-    proposed_experiments: analysis.experiments,
-    selected_experiment_id: null,
-    selected_experiment: null,
-    pre_clarity: null,
-    created_at: today(),
-    target_review_date: null,
-    review: null
-  };
-  state.experiences.unshift(exp);
-  state.currentId = exp.id;
-  state.analysis = analysis;
-  state.answers = [];
-  state.selectedExperiment = null;
-  state.loops.unshift(newLoop);
-  persist();
-  localStorage.removeItem(STORAGE_KEY + '-draft');
-  $('#experienceText').value = '';
-  renderAnalysis();
-  renderQuestions();
-  renderExperiments();
-  await sendTelemetry('experience_analyzed', exp, newLoop);
-  go('analysis');
-}
-
-function renderAnalysis() {
-  const e = currentExperience();
-  if (!e) return;
-  const html = PRIME.map(([key, label, en]) => {
-    const x = e.growth_prime[key];
-    return `<div class="analysis-item"><div class="analysis-top"><h3>${label} <span class="muted">${en}</span></h3><span class="tag ${x.confidence === 'low' ? 'amber' : 'blue'}">근거 ${x.confidence === 'low' ? '부족' : '일부 확인'}</span></div><textarea class="analysis-edit" data-prime-edit="${key}">${esc(x.value)}</textarea><div class="evidence">분석 근거 · ${esc(x.evidence)}</div></div>`;
-  }).join('');
-  const blinds = e.blind_spots.map((b, i) => `<div class="hypothesis"><b>가능성 ${i + 1}</b><p>${esc(b.hypothesis)}</p><div class="evidence">${esc(b.evidence)}</div><label><input type="checkbox" data-blind="${i}" ${b.user_confirmed ? 'checked' : ''}> 내 경험과 맞는 관점이에요</label></div>`).join('');
-  $('#analysisContent').innerHTML = `<div class="card"><h2>Growth Prime 분석</h2><p class="muted">입력에서 확인한 단서를 바탕으로 정리했어요. 맞지 않으면 직접 수정할 수 있습니다.</p>${html}</div><div class="card"><h2>Blind Spots · 놓쳤을 수 있는 관점</h2><p class="muted">아래 내용은 진단이나 평가가 아니라 확인해 볼 가설입니다.</p>${blinds}</div><div class="notice">규칙 기반 성찰 초안입니다. 분석이 맞지 않으면 체크를 해제하거나 내용을 직접 수정해 주세요.</div>`;
-  $$('[data-blind]').forEach((c) => c.addEventListener('change', () => {
-    e.blind_spots[Number(c.dataset.blind)].user_confirmed = c.checked;
-    persist();
-  }));
-  $$('[data-prime-edit]').forEach((t) => t.addEventListener('change', () => {
-    e.growth_prime[t.dataset.primeEdit].value = t.value.trim();
-    persist();
-  }));
-}
-
-function renderQuestions() {
-  const e = currentExperience();
-  const questions = (state.analysis?.questions?.length ? state.analysis.questions : e?.reflection_questions) || [];
-  if (!questions.length) return;
-  $('#reflectionQuestions').innerHTML = questions.map((q, i) => `<div class="question"><strong>Q${i + 1}. ${esc(q)}</strong><textarea data-answer="${i}" placeholder="떠오르는 생각을 적어보세요.">${esc(state.answers[i] || '')}</textarea></div>`).join('');
-}
-
-function renderExperiments() {
-  const loop = currentLoop();
-  if (!loop) return;
-  $('#experimentList').innerHTML = (loop.proposed_experiments || []).map((x, i) => `<label class="experiment ${state.selectedExperiment === i ? 'selected' : ''}" style="display:block;cursor:pointer"><input type="radio" name="expPick" value="${i}" ${state.selectedExperiment === i ? 'checked' : ''} style="accent-color:var(--primary)"><span class="tag blue">실험 ${i + 1}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p><div class="exp-meta"><span class="tag">${esc(x.duration)}</span>${(x.c || []).map((c) => `<span class="tag green">${esc(c)}</span>`).join('')}</div><p><b>실행 행동</b> · ${esc(x.action)}</p><p class="muted">${esc(x.why)}</p></label>`).join('');
-  $$('input[name="expPick"]').forEach((r) => r.addEventListener('change', () => {
-    state.selectedExperiment = Number(r.value);
-    renderExperiments();
-  }));
-  $('#experimentNote').value = loop.selected_experiment?.custom_note || '';
-  renderClarityScale('#preClarityScale', 'preClarityScore', loop.pre_clarity?.score || null);
-  $('#preClarityStatement').value = loop.pre_clarity?.statement || '';
-}
-
-$('#experienceText').value = localStorage.getItem(STORAGE_KEY + '-draft') || '';
-$('#experienceText').addEventListener('input', () => localStorage.setItem(STORAGE_KEY + '-draft', $('#experienceText').value));
-
-$('#consentCheckbox').addEventListener('change', async () => {
-  state.telemetry.consent_given = $('#consentCheckbox').checked;
-  persist();
-  if (state.telemetry.consent_given) {
-    await sendTelemetry('consent_granted', currentExperience() || getDraftExperienceSnapshot(), currentLoop() || null);
-  }
-});
-
-$('#participantCodeInput').addEventListener('change', () => {
-  const val = $('#participantCodeInput').value.trim();
-  state.telemetry.participant_code = val || generateAnonCode();
-  persist();
-});
-$('#analyzeBtn').addEventListener('click', analyze);
-$('#fillSampleBtn').addEventListener('click', () => {
-  const sample = '팀 프로젝트 발표를 준비했다. 자료를 정리하는 데 시간을 많이 썼지만, 팀원들과 핵심 주장을 합의하는 일은 뒤로 미뤘다. 발표가 가까워지면서 방향을 다시 맞추느라 시간이 부족했다.';
-  $('#experienceText').value = sample;
-  localStorage.setItem(STORAGE_KEY + '-draft', sample);
-});
-$('#clearInput').addEventListener('click', () => {
-  $('#experienceText').value = '';
-  localStorage.removeItem(STORAGE_KEY + '-draft');
-});
-$('#dismissSafety').addEventListener('click', () => {
-  $('#safetyPanel').classList.add('hidden');
-  $('#experienceText').value = '';
-});
-
-$('#toReflection').addEventListener('click', () => {
-  if (!currentExperience()) {
-    alert('먼저 경험을 분석해 주세요.');
-    go('experience');
-    return;
-  }
-  renderQuestions();
-  go('reflection');
-});
-
-$('#saveReflection').addEventListener('click', async () => {
-  const e = currentExperience();
-  if (!e) {
-    alert('먼저 경험을 분석해 주세요.');
-    return;
-  }
-  const questions = (state.analysis?.questions?.length ? state.analysis.questions : e.reflection_questions) || [];
-  state.answers = $$('[data-answer]').map((x) => x.value.trim());
-  e.reflection_questions = questions;
-  e.reflection_answers = state.answers.map((answer, i) => ({ question: questions[i], answer }));
-  persist();
-  await sendTelemetry('reflection_saved', e, currentLoop() || null);
-  renderExperiments();
-  go('experiment');
-});
-
-$('#chooseExperiment').addEventListener('click', async () => {
-  const e = currentExperience(), l = currentLoop();
-  if (!e || !l) {
-    alert('먼저 경험 분석과 성찰을 완료해 주세요.');
-    return;
-  }
-  if (state.selectedExperiment === null) {
-    alert('시작할 실험 하나를 선택해 주세요.');
-    return;
-  }
-  const selected = l.proposed_experiments[state.selectedExperiment];
-  const preScore = document.querySelector('input[name="preClarityScore"]:checked')?.value || null;
-  l.selected_experiment_id = selected.id || ('exp-choice-' + state.selectedExperiment);
-  l.selected_experiment = { ...selected, custom_note: $('#experimentNote').value.trim() };
-  l.pre_clarity = { score: preScore ? Number(preScore) : null, statement: $('#preClarityStatement').value.trim() };
-  l.status = 'active';
-  l.started_at = today();
-  l.target_review_date = plusDays(today(), 7);
-  persist();
-  await sendTelemetry('experiment_started', e, l);
-  go('review');
-});
-
-async function startFollowUpExperiment(loopId) {
-  const prevLoop = state.loops.find((x) => x.id === loopId);
-  const prevExp = state.experiences.find((x) => x.id === prevLoop?.experience_id);
-  if (!prevLoop || !prevExp) return;
-
-  const adjustedAction = prevLoop.review?.next_adjustment?.trim()
-    || ((prevLoop.selected_experiment?.title || '작은 실험') + ' (더 작은 5분 버전으로 축소 실행)');
-  const newExpId = 'exp_' + Date.now();
-  const followUpTitle = '조정 실험 · ' + (prevLoop.selected_experiment?.title || '작은 실험');
-
-  const newExp = {
-    id: newExpId,
-    created_at: today(),
-    raw_text: `[후속 조정 실험] 이전 실험('${prevLoop.selected_experiment?.title || '작은 실험'}') 회고에서 도출한 조정안: ${adjustedAction}`,
-    growth_prime: JSON.parse(JSON.stringify(prevExp.growth_prime)),
-    blind_spots: JSON.parse(JSON.stringify(prevExp.blind_spots || [])),
-    reflection_questions: ['이전 시도에서 확인한 실행 조건을 이번 7일 실험에 어떻게 반영할까요?'],
-    reflection_answers: [],
-    parent_loop_id: prevLoop.id,
-    safety_status: 'normal',
-    ai_provider: 'followup-reframe-v2.4',
-    app_version: APP_VERSION,
-    schema_version: SCHEMA_VERSION
-  };
-
-  const proposed = [
-    {
-      title: followUpTitle,
-      desc: '이전 회고에서 조정한 조건을 반영해 7일 이내에 다시 시도하는 작은 실험입니다.',
-      action: adjustedAction,
-      duration: '5~15분 · 1회',
-      c: prevLoop.selected_experiment?.c || ['비판적 사고'],
-      why: '실행 조건을 낮춰 실제로 작동하는지 확인합니다.'
-    },
-    ...(prevLoop.proposed_experiments || []).filter((x) => x.title !== prevLoop.selected_experiment?.title).slice(0, 2)
-  ];
-
-  const newLoop = {
-    id: 'loop_' + (Date.now() + 1),
-    experience_id: newExpId,
-    parent_loop_id: prevLoop.id,
-    status: 'active',
-    proposed_experiments: proposed,
-    selected_experiment_id: 'exp-choice-0',
-    selected_experiment: { ...proposed[0], custom_note: adjustedAction },
-    pre_clarity: { score: prevLoop.review?.post_clarity?.score || null, statement: adjustedAction },
-    started_at: today(),
-    created_at: today(),
-    target_review_date: plusDays(today(), 7),
-    review: null
-  };
-
-  state.experiences.unshift(newExp);
-  state.loops.unshift(newLoop);
-  state.currentId = newExpId;
-  state.analysis = { prime: newExp.growth_prime, blindSpots: newExp.blind_spots, questions: newExp.reflection_questions, experiments: proposed };
-  state.answers = [];
-  state.selectedExperiment = 0;
-  persist();
-  await sendTelemetry('experiment_started', newExp, newLoop);
-  alert('조정된 내용으로 새로운 7일 실험을 시작했습니다.');
-  renderReview();
-}
-
-function renderHome() {
-  const active = state.loops.filter((l) => l.status === 'active' || l.status === 'reframed');
-  $('#statExperiences').textContent = state.experiences.length;
-  $('#statActive').textContent = active.length;
-  $('#statCompleted').textContent = state.loops.filter((l) => l.status === 'completed').length;
-  const el = $('#homeActive');
-  if (!active.length) {
-    el.className = 'empty';
-    el.innerHTML = '<b>아직 진행 중인 실험이 없어요.</b>첫 경험을 기록하고 작은 실험을 시작해 보세요.';
-    return;
-  }
-  el.className = '';
-  el.innerHTML = active.map((l) => {
-    const e = state.experiences.find((x) => x.id === l.experience_id);
-    const badgeLabel = l.status === 'reframed' ? '조정 필요' : '진행 중';
-    return `<div class="record"><div><h3>${esc(l.selected_experiment?.title || '선택한 실험')} <span class="status ${l.status}">${badgeLabel}</span></h3><p>${esc((e?.raw_text || '').slice(0, 85))} · 회고 예정 ${fmt(l.target_review_date)}</p></div><button type="button" class="btn secondary" data-review-id="${l.id}">회고하기</button></div>`;
-  }).join('');
-  $$('[data-review-id]').forEach((b) => {
-    b.onclick = () => {
-      const target = state.loops.find((l) => l.id === b.dataset.reviewId);
-      if (target) state.currentId = target.experience_id;
-      go('review');
-    };
-  });
-}
-
-function renderReview() {
-  const candidates = state.loops.filter((x) => x.status === 'active' || x.status === 'reframed');
-  const switcher = $('#reviewSwitcher');
-  const el = $('#reviewContent');
-
-  let l = currentLoop();
-  if (!l || !l.selected_experiment) {
-    l = candidates[0] || state.loops.find((x) => x.selected_experiment);
-  }
-
-  if (candidates.length > 1) {
-    switcher.classList.remove('hidden');
-    switcher.innerHTML = candidates.map((item) => `<button type="button" class="loop-chip ${item.id === l?.id ? 'active' : ''}" data-switch-loop="${item.experience_id}">${esc(item.selected_experiment?.title || '실험')} (${item.status === 'reframed' ? '조정' : '진행'})</button>`).join('');
-    $$('[data-switch-loop]').forEach((btn) => {
-      btn.onclick = () => {
-        state.currentId = btn.dataset.switchLoop;
-        renderReview();
-      };
-    });
-  } else {
-    switcher.classList.add('hidden');
-    switcher.innerHTML = '';
-  }
-
-  if (!l || !l.selected_experiment) {
-    el.innerHTML = '<div class="empty"><b>회고할 실험이 없어요.</b>작은 실험을 선택하면 이곳에서 진행 상황을 확인할 수 있어요.</div>';
-    return;
-  }
-
-  state.currentId = l.experience_id;
-  const e = currentExperience();
-  const due = new Date(l.target_review_date);
-  const days = Math.ceil((due - new Date()) / 86400000);
-  const prevReview = l.review || {};
-  const preScore = l.pre_clarity?.score;
-  const postScore = prevReview.post_clarity?.score;
-  const preText = preScore ? `${preScore}점 / 5점` : '미기록';
-  const postText = postScore ? `${postScore}점 / 5점` : '회고 후 기록';
-
-  el.innerHTML = `
-    <div class="card">
-      <div class="hero-row">
+<body class="bg-stone-50 text-slate-900 min-h-screen pb-14 antialiased">
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <!-- 심리적 위기 신호 감지 시 최우선 노출되는 안전 안내 배너 -->
+    <div id="safetyBanner" class="hidden mb-6 rounded-2xl border-2 border-rose-500 bg-rose-50 p-5 text-rose-950 shadow-sm" role="alert">
+      <div class="flex items-start justify-between gap-4">
         <div>
-          <span class="tag blue">${l.status === 'completed' ? '회고 완료된 실험' : l.status === 'reframed' ? '조정 단계 실험' : '진행 중인 실험'}</span>
-          <h2 style="margin-top:8px">${esc(l.selected_experiment?.title || '작은 실험')}</h2>
-          <p class="muted">${esc(l.selected_experiment?.action || '선택한 행동')}</p>
-          ${l.selected_experiment?.custom_note ? `<p class="muted" style="margin-top:4px">내 조정 메모: ${esc(l.selected_experiment.custom_note)}</p>` : ''}
+          <span class="inline-block rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">안전 안내</span>
+          <h2 class="mt-2 text-lg font-bold text-rose-900">지금 마음이 많이 힘드신가요? 혼자 감당하지 않으셔도 됩니다.</h2>
+          <p class="mt-1 text-sm leading-relaxed">
+            입력하신 내용에서 심리적 위기 신호가 감지되어 일반 기록 저장과 AI 분석, 외부 루프 전송을 일시 중지했습니다.
+            지금 바로 전문 기관의 도움을 받으실 수 있습니다.
+          </p>
+          <ul class="mt-3 space-y-1 text-sm font-medium text-rose-950">
+            <li>• 자살예방상담전화: <strong>109</strong> (24시간 무료 상담)</li>
+            <li>• 정신건강상담전화: <strong>1577-0199</strong></li>
+            <li>• 청소년상담복지개발원: <strong>1388</strong> / 응급상황: <strong>119</strong></li>
+          </ul>
+          <p class="mt-2 text-xs text-rose-800">
+            ※ 안전 보호를 위해 입력 원문은 저장하지 않으며, 최소한의 안전 알림 메타데이터만 운영자에게 전달됩니다.
+          </p>
         </div>
-        <span class="status ${l.status}">${days > 0 ? '회고까지 ' + days + '일' : '회고 예정일 도달'}</span>
-      </div>
-      <div class="divider"></div>
-      <div class="grid2">
-        <div><span class="muted">시작일</span><b style="display:block">${fmt(l.started_at)}</b></div>
-        <div><span class="muted">회고 목표일</span><b style="display:block">${fmt(l.target_review_date)}</b></div>
-      </div>
-      <div class="clarity-compare">
-        <div><span class="muted">실험 전 자기이해 명확도</span><b style="display:block;font-size:14px">${preText}</b><span class="muted">${esc(l.pre_clarity?.statement || '')}</span></div>
-        <div class="arrow">→</div>
-        <div><span class="muted">실험 후 자기이해 명확도</span><b style="display:block;font-size:14px">${postText}</b><span class="muted">${esc(prevReview.post_clarity?.statement || '')}</span></div>
+        <button id="closeSafetyBannerBtn" type="button" class="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 transition">
+          닫기
+        </button>
       </div>
     </div>
-    <div class="card">
-      <h2>실험 회고</h2>
-      <p class="muted">실행하지 못했어도 괜찮아요. 실행 조건을 이해하는 것이 다음 단계입니다.</p>
-      <div class="field">
-        <label for="reviewOutcome">실험을 실행했나요?</label>
-        <select id="reviewOutcome">
-          <option value="yes" ${prevReview.completed === 'yes' ? 'selected' : ''}>네, 실행했어요</option>
-          <option value="partial" ${prevReview.completed === 'partial' ? 'selected' : ''}>일부만 실행했어요</option>
-          <option value="no" ${prevReview.completed === 'no' ? 'selected' : ''}>아직 실행하지 못했어요</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="reviewBarrier">실행에 영향을 준 조건이나 어려움</label>
-        <textarea id="reviewBarrier" placeholder="예: 시간이 부족했다 / 시작 방법이 불분명했다 / 다른 일정이 생겼다">${esc(prevReview.barrier || '')}</textarea>
-      </div>
-      <div class="field">
-        <label for="reviewObservation">무엇을 관찰하거나 새롭게 알게 되었나요?</label>
-        <textarea id="reviewObservation" placeholder="작은 변화, 생각, 예상과 달랐던 점 등을 적어주세요.">${esc(prevReview.observation || '')}</textarea>
-      </div>
-      <div class="field">
-        <label for="reviewNext">다음에는 무엇을 조정하고 싶나요? (선택)</label>
-        <input id="reviewNext" value="${esc(prevReview.next_adjustment || '')}" placeholder="예: 행동을 5분으로 줄이기" />
-      </div>
-      <div class="review-box">
-        <label style="display:block;font-size:13px;font-weight:750;margin-bottom:4px">실험 후 자기이해 명확도 점검</label>
-        <p class="muted">실험을 거친 뒤, 지금 내게 필요한 다음 행동을 스스로 설명할 수 있는 정도를 선택해 주세요.</p>
-        <div class="clarity-scale" id="postClarityScale"></div>
-        <input id="postClarityStatement" style="margin-top:10px" value="${esc(prevReview.post_clarity?.statement || '')}" placeholder="한 줄 정리 (선택): 이제 내가 해볼 행동은 ____ 이다." />
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn" id="saveReview">회고 저장하기</button>
-        ${(l.status === 'reframed' || l.status === 'completed') ? `<button type="button" class="btn secondary" id="startNextLoopBtn">조정된 내용으로 다음 7일 실험 시작 →</button>` : ''}
-      </div>
-    </div>`;
 
-  renderClarityScale('#postClarityScale', 'postClarityScore', prevReview.post_clarity?.score || null);
+    <!-- 상단 헤더 -->
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">v3.6 · AI 맥락 코칭</span>
+          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">Schema v2.1</span>
+        </div>
+        <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">우주소나무 성장 내비게이션</h1>
+        <p class="mt-0.5 text-sm text-slate-600">경험 기록 → Growth Prime 5요소 성찰 질문 → 작은 실험 → Before/After 회고 코칭</p>
+      </div>
+    </header>
 
-  if ($('#startNextLoopBtn')) {
-    $('#startNextLoopBtn').onclick = () => startFollowUpExperiment(l.id);
-  }
+    <!-- 전역 알림 토스트 -->
+    <div id="toastBox" class="hidden fixed bottom-6 right-5 z-50 max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
-  $('#saveReview').onclick = async () => {
-    const outcome = $('#reviewOutcome').value;
-    const barrier = $('#reviewBarrier').value.trim();
-    const observation = $('#reviewObservation').value.trim();
-    const next = $('#reviewNext').value.trim();
-    const postScore = document.querySelector('input[name="postClarityScore"]:checked')?.value || null;
-    const postStatement = $('#postClarityStatement').value.trim();
+    <!-- 메인 3탭 -->
+    <nav class="mb-6 flex flex-wrap gap-2 rounded-xl border border-stone-200 bg-white p-1.5 shadow-sm" aria-label="메인 기능 탭">
+      <button id="tabLoopBtn" type="button" class="flex-1 min-w-[155px] rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition">
+        1. 경험 분석 &amp; 작은 실험
+      </button>
+      <button id="tabReviewBtn" type="button" class="flex-1 min-w-[155px] rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+        2. 7일 Before/After 회고
+      </button>
+      <button id="tabHistoryBtn" type="button" class="flex-1 min-w-[155px] rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+        3. 성장 기록 보기
+      </button>
+    </nav>
 
-    if (!barrier && !observation) {
-      alert('실행 조건이나 관찰한 점 중 하나는 적어주세요.');
-      return;
-    }
-    l.review = {
-      completed: outcome,
-      barrier,
-      observation,
-      next_adjustment: next,
-      post_clarity: { score: postScore ? Number(postScore) : null, statement: postStatement },
-      reviewed_at: today()
+    <!-- 탭 1: 경험 분석 & 작은 실험 -->
+    <section id="panelLoop" class="space-y-6">
+      <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="participantCodeInput" class="block text-sm font-semibold text-slate-800">참여자 코드</label>
+            <input id="participantCodeInput" type="text" placeholder="예시: 우주소나무" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="emotionSelect" class="block text-sm font-semibold text-slate-800">지금 가장 가까운 감정 (Before)</label>
+            <select id="emotionSelect" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+              <option value="설렘·기대">설렘·기대</option>
+              <option value="호기심">호기심</option>
+              <option value="차분·안정">차분·안정</option>
+              <option value="막막함">막막함</option>
+              <option value="부담·긴장">부담·긴장</option>
+              <option value="피로·지침">피로·지침</option>
+              <option value="아쉬움">아쉬움</option>
+              <option value="뿌듯함">뿌듯함</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="parentLoopNotice" class="hidden mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900"></div>
+
+        <div class="mt-4">
+          <label for="experienceTextInput" class="block text-sm font-semibold text-slate-800">오늘의 경험 또는 마음에 걸리는 일</label>
+          <textarea id="experienceTextInput" rows="4" placeholder="어떤 일이 있었는지, 무엇이 마음에 남았는지 편하게 적어보세요." class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"></textarea>
+        </div>
+
+        <div class="mt-4">
+          <span class="block text-sm font-semibold text-slate-800">놓치고 싶지 않은 사각지대 체크(선택)</span>
+          <div id="blindSpotContainer" class="mt-2 flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 sm:text-sm">
+          <input id="consentCheckbox" type="checkbox" checked class="mt-1 h-4 w-4 shrink-0 rounded border-amber-400" />
+          <label for="consentCheckbox" class="leading-relaxed">
+            <strong>기록 전송 동의(consent_given):</strong> 일반 루프·회고 기록을 연결된 시트 웹훅으로 전송하는 데 동의합니다. (체크 해제 시 일반 기록은 브라우저 로컬에만 저장되며, 위기 신호 감지 시에는 안전 보호를 위해 최소 메타데이터 안전 알림만 발송됩니다.)
+          </label>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button id="analyzeExperienceBtn" type="button" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 transition">
+            Growth Prime 분석 &amp; AI 성찰 질문 열기
+          </button>
+          <button id="clearDraftBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+            입력 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- Growth Prime 5요소 + AI 맥락형 성찰 질문 + 작은 실험 추천 -->
+      <div id="analysisCard" class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-6">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-slate-900">Growth Prime 5요소 진단</h2>
+            <span id="focusFactorBadge" class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">집중 추천 요소: 동기</span>
+          </div>
+          <div id="primeScoresGrid" class="mt-3 grid gap-3 sm:grid-cols-5"></div>
+        </div>
+
+        <!-- AI 맥락형 성찰 질문 후보 -->
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-950">AI 맥락형 성찰 질문 (클릭해 선택하거나 직접 수정 가능)</h3>
+              <p id="aiModeNotice" class="mt-0.5 text-xs text-emerald-800">경험·감정·5요소·사각지대 맥락을 반영해 질문을 제안합니다.</p>
+            </div>
+            <button id="regenerateAiCoachBtn" type="button" class="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 transition">
+              AI 질문·실험 다시 제안
+            </button>
+          </div>
+          <div id="aiQuestionCandidates" class="mt-3 space-y-2"></div>
+          <div class="mt-3">
+            <label for="selectedReflectionQuestionInput" class="block text-xs font-semibold text-emerald-950">선택한 성찰 질문 / 나만의 성찰 메모</label>
+            <input id="selectedReflectionQuestionInput" type="text" class="mt-1 w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 실험 난이도 & AI 추천 작은 실험 -->
+        <div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="difficultySelect" class="block text-sm font-semibold text-slate-800">작은 실험 난이도</label>
+              <select id="difficultySelect" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                <option value="쉬움 (5분)">쉬움 (5분)</option>
+                <option value="보통 (15분)">보통 (15분)</option>
+                <option value="도전 (30분)">도전 (30분)</option>
+              </select>
+            </div>
+            <div>
+              <label for="preClarityInput" class="block text-sm font-semibold text-slate-800">시작 전 방향 명확도 (1~10)</label>
+              <input id="preClarityInput" type="number" min="1" max="10" value="6" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <span class="block text-sm font-semibold text-slate-800">AI 추천 작은 실험 후보</span>
+            <div id="aiExperimentCandidates" class="mt-2 grid gap-2 sm:grid-cols-2"></div>
+          </div>
+
+          <div class="mt-3">
+            <label for="experimentTitleInput" class="block text-sm font-semibold text-slate-800">실행할 작은 실험 제목</label>
+            <input id="experimentTitleInput" type="text" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+          </div>
+
+          <div class="mt-3">
+            <label for="customNoteInput" class="block text-sm font-semibold text-slate-800">실험 메모 / 준비 사항 (선택)</label>
+            <input id="customNoteInput" type="text" placeholder="예: 퇴근 직후 5분만 타이머 맞추기" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button id="startLoopBtn" type="button" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition">
+              작은 실험 루프 시작하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 7일 Before/After 회고 -->
+    <section id="panelReview" class="hidden space-y-6">
+      <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">7일 Before/After 회고</h2>
+            <p class="mt-0.5 text-sm text-slate-600">실험 전후의 감정·명확도 변화와 AI 회고 코칭 힌트를 확인하고 완료를 기록합니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="reviewLoopSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-emerald-600 focus:outline-none"></select>
+            <button id="deleteSelectedLoopBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-100 transition">
+              루프 삭제
+            </button>
+          </div>
+        </div>
+
+        <div id="reviewEmptyState" class="mt-6 rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+          회고할 성장 루프가 아직 없습니다. 먼저 '1. 경험 분석 &amp; 작은 실험'에서 루프를 시작해 보세요.
+        </div>
+
+        <div id="reviewFormArea" class="hidden mt-6 space-y-5">
+          <div id="beforeAfterSummaryCard" class="rounded-xl border border-slate-200 bg-stone-50 p-4 text-sm"></div>
+
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-sky-950">AI Before → After 회고 코칭 힌트</h3>
+                <span id="aiReviewHintSourceBadge" class="rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900">안내 대기</span>
+              </div>
+              <button id="generateReviewCoachBtn" type="button" class="rounded-lg border border-sky-300 bg-white px-3 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100 transition">
+                회고 힌트 생성
+              </button>
+            </div>
+            <p id="aiReviewHintText" class="mt-2 text-sm leading-relaxed text-sky-900">
+              회고 기분과 관찰/조정 메모를 적은 뒤 '회고 힌트 생성'을 누르면 다음 실험으로 이어갈 연결 포인트를 제안합니다.
+            </p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="reviewMoodSelect" class="block text-sm font-semibold text-slate-800">회고 기분 (After)</label>
+              <select id="reviewMoodSelect" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                <option value="가벼워짐">가벼워짐</option>
+                <option value="뿌듯함">뿌듯함</option>
+                <option value="개운함·안도">개운함·안도</option>
+                <option value="명확해짐">명확해짐</option>
+                <option value="아쉬움·다음엔 다르게">아쉬움·다음엔 다르게</option>
+              </select>
+            </div>
+            <div>
+              <label for="postClarityInput" class="block text-sm font-semibold text-slate-800">실험 후 방향 명확도 (1~10)</label>
+              <input id="postClarityInput" type="number" min="1" max="10" value="7" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="reviewObservationInput" class="block text-sm font-semibold text-slate-800">관찰한 변화 (review_observation)</label>
+            <textarea id="reviewObservationInput" rows="2" placeholder="작은 실험을 해본 뒤 어떤 변화나 감각이 느껴졌나요?" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none"></textarea>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="reviewBarrierInput" class="block text-sm font-semibold text-slate-800">어려웠던 점·장벽 (review_barrier)</label>
+              <input id="reviewBarrierInput" type="text" placeholder="예: 시간 확보가 쉽지 않았음" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="reviewAdjustmentInput" class="block text-sm font-semibold text-slate-800">다음 조정 아이디어 (review_next_adjustment)</label>
+              <input id="reviewAdjustmentInput" type="text" placeholder="예: 오전 10시에 5분만 먼저 해보기" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button id="completeReviewBtn" type="button" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 transition">
+              회고 완료 &amp; 시트 반영
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 성장 기록 보기 -->
+    <section id="panelHistory" class="hidden space-y-6">
+      <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">나의 성장 기록</h2>
+            <p class="mt-0.5 text-sm text-slate-600">로컬에 저장된 성장 루프를 확인하고 이어달리기 또는 JSON/CSV 내보내기를 할 수 있습니다.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportJsonBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+              JSON 내보내기
+            </button>
+            <button id="exportCsvBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+              CSV 내보내기
+            </button>
+          </div>
+        </div>
+        <div id="historyListContainer" class="mt-5 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 최하단 은은한 운영자 모드 진입 트리거 (일반 이용자 시선을 끌지 않도록 저시인성 처리) -->
+    <footer class="mt-10 flex items-center justify-end px-1">
+      <button
+        id="openOperatorBtn"
+        type="button"
+        aria-label="운영자 모드 열기"
+        class="text-[11px] font-normal text-stone-400/75 hover:text-stone-600 focus:text-stone-700 focus:outline-none transition-colors"
+      >
+        운영자 모드
+      </button>
+    </footer>
+  </div>
+
+  <!-- PIN 인증 모달 (기본 PIN: 0925) -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
+      <h3 id="pinModalTitle" class="text-base font-bold text-slate-900">운영자 인증</h3>
+      <p class="mt-1 text-xs text-slate-600">운영자 PIN을 입력하세요. (기본값: 0925)</p>
+      <input
+        id="operatorPinInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="12"
+        placeholder="PIN 입력"
+        class="mt-3 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+      />
+      <p id="pinErrorText" class="hidden mt-1.5 text-xs font-medium text-rose-600">PIN이 일치하지 않습니다.</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelPinBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          취소
+        </button>
+        <button id="confirmPinBtn" type="button" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 운영자 모드 모달 -->
+  <div id="operatorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="operatorModalTitle">
+    <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+        <div>
+          <span class="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-white">OPERATOR</span>
+          <h3 id="operatorModalTitle" class="mt-1 text-lg font-bold text-slate-900">운영자 설정 및 점검 (v3.6)</h3>
+        </div>
+        <button id="closeOperatorModalBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          닫기
+        </button>
+      </div>
+
+      <div>
+        <label for="webhookUrlInput" class="block text-xs font-bold text-slate-800">GAS 웹훅 URL</label>
+        <input
+          id="webhookUrlInput"
+          type="url"
+          readonly
+          aria-readonly="true"
+          class="mt-1.5 w-full rounded-xl border border-slate-200 bg-stone-100 px-3.5 py-2 text-xs font-mono text-slate-700 cursor-not-allowed focus:outline-none"
+        />
+        <p class="mt-1 text-[11px] text-slate-500">수집 엔드포인트 URL은 고정값으로 보호되며 변경되지 않습니다.</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button id="saveWebhookBtn" type="button" class="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 transition">
+            웹훅 저장
+          </button>
+          <button id="resetWebhookBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            기본 URL 복원
+          </button>
+          <button id="pingWebhookBtn" type="button" class="rounded-lg border border-sky-300 bg-sky-50 px-3.5 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100 transition">
+            연결 테스트(PING)
+          </button>
+        </div>
+        <p id="webhookTestStatus" class="mt-2 text-xs text-slate-600"></p>
+      </div>
+
+      <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800">AI 코칭 &amp; 위기 안전 가드 점검</span>
+          <button id="runOperatorDiagnosticsBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition">
+            진단 실행
+          </button>
+        </div>
+        <div id="operatorDiagnosticsOutput" class="text-xs font-mono text-slate-700 whitespace-pre-wrap">
+          로컬 저장 루프 수: 확인 대기 중
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-2 border-t border-stone-200 pt-3">
+        <button id="clearAllLocalDataBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 transition">
+          로컬 전체 데이터 초기화
+        </button>
+        <button id="doneOperatorBtn" type="button" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+          완료
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIXED_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz2TRqkxGJSrnyBPad6InlO0eQ4BpngvvOmmpwQX_Znq7pwoMKgaZNiSBQFKNgMyUuM/exec';
+    const DEFAULT_PARTICIPANT_CODE = '우주소나무';
+    const OPERATOR_PIN = '0925';
+    const STORAGE_KEY = 'growth_navigation_v36_state_v1';
+    const CRISIS_ALERT_COOLDOWN_MS = 5 * 60 * 1000;
+    const CRISIS_ALERT_CACHE_KEY = 'gn_last_crisis_alert_at_v1';
+    const AI_REQUEST_TIMEOUT_MS = 8000;
+
+    // 심리적 위기 신호 키워드 목록
+    const CRISIS_KEYWORDS = [
+      '자살', '죽고 싶', '죽고싶', '죽을까', '극단적 선택', '자해', '살고 싶지 않', '살고싶지 않',
+      '사라지고 싶', '사라지고싶', '끝내고 싶', '끝내고싶', '뛰어내리', '목숨', '유서', '세상에 없었으면'
+    ];
+
+    // 사각지대 체크 항목
+    const BLIND_SPOTS = [
+      '감정 회피', '과도한 책임감', '완벽주의', '눈치·관계 과부하', '실행 미루기'
+    ];
+
+    // Growth Prime 5요소
+    const PRIME_FACTORS = ['동기', '관계', '환경', '역할', '행동'];
+
+    // 애플리케이션 상태 객체
+    const state = {
+      activeTab: 'loop',
+      participantCode: DEFAULT_PARTICIPANT_CODE,
+      emotionTag: '설렘·기대',
+      experienceText: '',
+      blindSpots: [],
+      consentGiven: true,
+      focusFactor: '동기',
+      primeScores: { 동기: 6, 관계: 6, 환경: 6, 역할: 6, 행동: 6 },
+      reflectionQuestion: '',
+      aiQuestions: [],
+      aiExperiments: [],
+      aiSourceLabel: '로컬 맥락 코칭',
+      difficulty: '보통 (15분)',
+      preClarityScore: 6,
+      selectedExperimentTitle: '',
+      customNote: '',
+      parentLoopId: '',
+      loops: [],
+      webhookUrl: FIXED_WEBHOOK_URL
     };
-    l.status = outcome === 'yes' ? 'completed' : 'reframed';
-    persist();
-    await sendTelemetry('review_completed', e, l);
-    renderReview();
-    alert(outcome === 'yes'
-      ? '회고를 저장했어요. 아래 버튼으로 다음 7일 실험을 이어갈 수도 있습니다.'
-      : '회고를 저장했어요. 조정된 내용으로 다음 7일 실험을 바로 시작할 수 있어요.');
-  };
-}
 
-function openExperienceRecord(expId) {
-  state.currentId = expId;
-  const e = currentExperience();
-  const l = currentLoop();
-  if (!e) return;
+    // 알림 메시지 표시
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
 
-  const restoredQuestions = e.reflection_questions?.length
-    ? e.reflection_questions
-    : (e.reflection_answers || []).map((x) => x.question).filter(Boolean);
+    // 로컬 스토리지 상태 저장
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          participantCode: state.participantCode,
+          emotionTag: state.emotionTag,
+          experienceText: state.experienceText,
+          blindSpots: state.blindSpots,
+          consentGiven: state.consentGiven,
+          focusFactor: state.focusFactor,
+          primeScores: state.primeScores,
+          reflectionQuestion: state.reflectionQuestion,
+          aiQuestions: state.aiQuestions,
+          aiExperiments: state.aiExperiments,
+          aiSourceLabel: state.aiSourceLabel,
+          difficulty: state.difficulty,
+          preClarityScore: state.preClarityScore,
+          selectedExperimentTitle: state.selectedExperimentTitle,
+          customNote: state.customNote,
+          parentLoopId: state.parentLoopId,
+          loops: state.loops,
+          webhookUrl: FIXED_WEBHOOK_URL
+        }));
+      } catch (e) {}
+    }
 
-  state.analysis = {
-    prime: e.growth_prime,
-    blindSpots: e.blind_spots || [],
-    questions: restoredQuestions,
-    experiments: l?.proposed_experiments || []
-  };
-  state.answers = (e.reflection_answers || []).map((x) => x.answer || '');
+    // 로컬 스토리지 상태 불러오기
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.participantCode = parsed.participantCode || DEFAULT_PARTICIPANT_CODE;
+          state.emotionTag = parsed.emotionTag || '설렘·기대';
+          state.experienceText = parsed.experienceText || '';
+          state.blindSpots = Array.isArray(parsed.blindSpots) ? parsed.blindSpots : [];
+          state.consentGiven = parsed.consentGiven !== undefined ? Boolean(parsed.consentGiven) : true;
+          state.focusFactor = parsed.focusFactor || '동기';
+          state.primeScores = parsed.primeScores && typeof parsed.primeScores === 'object'
+            ? { 동기: 6, 관계: 6, 환경: 6, 역할: 6, 행동: 6, ...parsed.primeScores }
+            : { 동기: 6, 관계: 6, 환경: 6, 역할: 6, 행동: 6 };
+          state.reflectionQuestion = parsed.reflectionQuestion || '';
+          state.aiQuestions = Array.isArray(parsed.aiQuestions) ? parsed.aiQuestions : [];
+          state.aiExperiments = Array.isArray(parsed.aiExperiments) ? parsed.aiExperiments : [];
+          state.aiSourceLabel = parsed.aiSourceLabel || '로컬 맥락 코칭';
+          state.difficulty = parsed.difficulty || '보통 (15분)';
+          state.preClarityScore = Number(parsed.preClarityScore) || 6;
+          state.selectedExperimentTitle = parsed.selectedExperimentTitle || '';
+          state.customNote = parsed.customNote || '';
+          state.parentLoopId = parsed.parentLoopId || '';
+          state.loops = Array.isArray(parsed.loops) ? parsed.loops : [];
+          state.webhookUrl = FIXED_WEBHOOK_URL;
+        }
+      } catch (e) {}
+    }
 
-  if (l && Array.isArray(l.proposed_experiments) && l.selected_experiment) {
-    const idx = l.proposed_experiments.findIndex((x) => x.title === l.selected_experiment.title);
-    state.selectedExperiment = idx >= 0 ? idx : null;
-  } else {
-    state.selectedExperiment = null;
-  }
+    // 심리적 위기 신호 키워드 검사
+    function checkCrisis(text) {
+      const normalized = (text || '').replace(/\s+/g, '');
+      return CRISIS_KEYWORDS.some(k => normalized.includes(k.replace(/\s+/g, '')));
+    }
 
-  renderAnalysis();
-  renderQuestions();
-  renderExperiments();
+    // 위기 알림 웹훅 발송 (5분 쿨다운 적용)
+    async function dispatchCrisisAlert(triggerSource) {
+      const targetUrl = FIXED_WEBHOOK_URL;
+      if (!targetUrl) return;
+      const nowMs = Date.now();
+      try {
+        const lastMs = Number(sessionStorage.getItem(CRISIS_ALERT_CACHE_KEY) || '0');
+        if (lastMs && nowMs - lastMs < CRISIS_ALERT_COOLDOWN_MS) {
+          return;
+        }
+        sessionStorage.setItem(CRISIS_ALERT_CACHE_KEY, String(nowMs));
+      } catch (e) {}
 
-  if (l && (l.status === 'active' || l.status === 'reframed' || l.status === 'completed')) {
-    go('review');
-  } else if (l && l.proposed_experiments?.length && e.reflection_answers?.length) {
-    go('experiment');
-  } else {
-    go('analysis');
-  }
-}
+      const participantCode = ((document.getElementById('participantCodeInput') && document.getElementById('participantCodeInput').value) || state.participantCode || DEFAULT_PARTICIPANT_CODE).trim() || DEFAULT_PARTICIPANT_CODE;
+      const sel = document.getElementById('reviewLoopSelect');
+      const activeLoopId = (sel && sel.value) || state.parentLoopId || '';
 
-function renderHistory() {
-  const el = $('#historyList');
-  if (!state.experiences.length) {
-    el.innerHTML = '<div class="empty"><b>아직 기록이 없습니다.</b>새 경험을 기록하면 이곳에 쌓입니다.</div>';
-    return;
-  }
-  el.innerHTML = state.experiences.map((e) => {
-    const l = state.loops.find((x) => x.experience_id === e.id);
-    const status = l?.status || 'proposed';
-    const label = { active: '진행 중', completed: '회고 완료', reframed: '실험 조정', proposed: '분석 완료', halted_alert: '안전 안내' }[status] || status;
-    return `<div class="record"><div><h3>${esc(e.raw_text.slice(0, 66))}${e.raw_text.length > 66 ? '…' : ''}</h3><p>${fmt(e.created_at)} · ${l?.selected_experiment?.title ? esc(l.selected_experiment.title) : '실험 미선택'}</p></div><div style="display:flex;align-items:center;gap:6px"><span class="status ${status}">${label}</span><button type="button" class="mini-action" data-open-record="${e.id}">열기</button></div></div>`;
-  }).join('');
-  $$('[data-open-record]').forEach((b) => {
-    b.onclick = () => openExperienceRecord(b.dataset.openRecord);
-  });
-}
+      const alertPayload = {
+        recorded_at: new Date(nowMs).toISOString(),
+        schema_version: '2.1',
+        app_version: 'v3.6',
+        participant_code: participantCode,
+        loop_id: activeLoopId,
+        event_type: 'CRISIS_ALERT',
+        latest_event_type: 'CRISIS_ALERT',
+        alert_type: 'HELPLINE_TRIGGER',
+        trigger_source: triggerSource || 'app_safety_guard',
+        consent_given: true
+      };
 
-function exportJSON() {
-  const exportObj = {
-    app_version: APP_VERSION,
-    schema_version: SCHEMA_VERSION,
-    exported_at: today(),
-    telemetry: {
-      consent_given: state.telemetry.consent_given,
-      participant_code: state.telemetry.participant_code,
-      last_sent_at: state.telemetry.last_sent_at,
-      last_event: state.telemetry.last_event,
-      last_status: state.telemetry.last_status
-    },
-    experiences: state.experiences,
-    loops: state.loops
-  };
-  const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'growth-navigation-v2.4-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+      try {
+        await fetch(targetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(alertPayload)
+        });
+      } catch (e) {}
+    }
 
-$('#exportTop').onclick = exportJSON;
-$('#exportHistory').onclick = exportJSON;
-$('#exportData').onclick = exportJSON;
-$('#importHint').onclick = () => alert('백업은 표준 JSON(v2.1) 파일로 다운로드할 수 있습니다. 브라우저 데이터 삭제 전 정기적으로 백업해 주세요.');
-$('#resetData').onclick = () => {
-  if (confirm('이 브라우저에 저장된 모든 경험과 실험 기록을 삭제할까요? 이 작업은 되돌릴 수 없습니다.')) {
-    localStorage.removeItem(STORAGE_KEY);
-    state.experiences = [];
-    state.loops = [];
-    state.currentId = null;
-    state.analysis = null;
-    state.answers = [];
-    state.selectedExperiment = null;
-    persist();
-    renderHistory();
-    renderReview();
-  }
-};
+    // 위기 안전 배너 노출 및 알림 전송
+    function triggerCrisisSafety(triggerSource) {
+      const banner = document.getElementById('safetyBanner');
+      if (banner) banner.classList.remove('hidden');
+      dispatchCrisisAlert(triggerSource);
+    }
 
-$('#saveSettingsBtn').onclick = () => {
-  state.telemetry.webhook_url = resolveWebhookUrl($('#webhookUrlInput').value);
-  state.telemetry.admin_pin = $('#adminPinInput').value.trim();
-  persist();
-  alert('운영자 수집 · 보안 설정을 저장했습니다.');
-};
+    // Growth Prime 5요소 점수 및 집중 추천 요소 계산
+    function computeGrowthPrime(text, emotion, spots) {
+      const clean = (text || '').trim();
+      const lenBonus = clean.length > 80 ? 2 : clean.length > 25 ? 1 : 0;
+      const scores = {
+        동기: 6 + lenBonus,
+        관계: 6,
+        환경: 6,
+        역할: 6,
+        행동: 5 + lenBonus
+      };
 
-$('#testWebhookBtn').onclick = async () => {
-  state.telemetry.webhook_url = resolveWebhookUrl($('#webhookUrlInput').value);
-  const sampleExp = currentExperience() || state.experiences[0] || { id: 'exp_test', created_at: today(), raw_text: '[연동 테스트] 성장 내비게이션 v2.4 즉시 전송 확인', growth_prime: {}, blind_spots: [], reflection_answers: [] };
-  const sampleLoop = currentLoop() || state.loops[0] || { id: 'loop_test', status: 'active', selected_experiment: { title: '테스트 실험', duration: '5분', action: '테스트 실행', c: [] }, pre_clarity: { score: 3, statement: '테스트' }, review: null };
-  const res = await sendTelemetry('connection_test', sampleExp, sampleLoop, true);
-  if (res.ok) {
-    alert('테스트 JSON을 전송했습니다. 연결된 Google Sheets에 새 행이 추가되었는지 확인해 주세요.');
-  } else {
-    alert('전송 중 오류가 발생했습니다. 웹앱 URL과 배포 권한(모든 사용자)을 확인해 주세요.');
-  }
-};
+      if (['설렘·기대', '호기심', '뿌듯함'].includes(emotion)) scores.동기 += 1;
+      if (['막막함', '부담·긴장'].includes(emotion)) scores.행동 -= 1;
+      if (['피로·지침', '아쉬움'].includes(emotion)) scores.환경 -= 1;
 
-load();
-if (location.hash === '#admin') {
-  enterAdminMode(true);
-} else {
-  applyAdminChrome();
-}
-updateSyncUI();
-renderHome();
-renderHistory();
-renderReview();
-renderJsonPreview();
-</script>
+      if (spots.includes('감정 회피')) scores.동기 -= 1;
+      if (spots.includes('눈치·관계 과부하')) scores.관계 -= 1;
+      if (spots.includes('실행 미루기')) scores.행동 -= 1;
+      if (spots.includes('과도한 책임감')) scores.역할 -= 1;
+      if (spots.includes('완벽주의')) scores.행동 -= 1;
+
+      let lowestFactor = PRIME_FACTORS[0];
+      let lowestScore = 99;
+      PRIME_FACTORS.forEach(factor => {
+        scores[factor] = Math.max(1, Math.min(10, scores[factor]));
+        if (scores[factor] < lowestScore) {
+          lowestScore = scores[factor];
+          lowestFactor = factor;
+        }
+      });
+
+      return { scores, focusFactor: lowestFactor };
+    }
+
+    // 로컬 맥락 기반 성찰 질문 및 작은 실험 후보 생성
+    function buildLocalCoachBundle(params) {
+      const { text, emotion, focusFactor, spots, difficulty } = params;
+      const shortSnippet = (text || '방금 마주한 상황').replace(/\s+/g, ' ').trim().slice(0, 28);
+      const spotText = spots && spots.length ? spots.join(', ') : '특별히 체크한 사각지대 없음';
+
+      const q1 = `[${focusFactor} 관점] "${shortSnippet}" 상황에서 '${focusFactor}' 요소를 가장 작게 돕는 조건은 무엇일까요?`;
+      const q2 = `[${emotion} 감정] 지금 느껴지는 '${emotion}'을 억누르지 않고 바라볼 때, 내 마음이 진짜 원하는 방향은 무엇인가요?`;
+      const q3 = `[사각지대(${spotText})] 무의식적으로 익숙한 패턴 대신, 오늘 한 번만 다르게 선택해 볼 지점은 어디일까요?`;
+
+      const durationHint = difficulty.includes('5분') ? '5분 타이머로' : difficulty.includes('30분') ? '30분 집중해' : '15분 안에';
+      const exp1 = `${durationHint} "${shortSnippet}"과 연결된 핵심 한 가지를 3줄 메모로 정리하기`;
+      const exp2 = `${durationHint} '${focusFactor}'을 살릴 수 있는 가장 작은 첫 행동 1회 실행하기`;
+      const exp3 = spots && spots.includes('눈치·관계 과부하')
+        ? `${durationHint} 내 기준과 한계를 한 문장으로 적어보고 가볍게 공유하기`
+        : `${durationHint} 오늘 실험의 시작과 끝을 스스로 칭찬할 한 줄 남기기`;
+
+      return {
+        questions: [q1, q2, q3],
+        experiments: [exp1, exp2, exp3],
+        sourceLabel: '로컬 맥락 코칭 (오프라인/기본)'
+      };
+    }
+
+    // 로컬 회고 코칭 힌트 생성
+    function buildLocalReviewHint(loop, afterMood, obs, barrier, adj) {
+      const beforeMood = loop.emotion_tag || '시작 감정';
+      const expTitle = loop.selected_experiment_title || '작은 실험';
+      if (adj) {
+        return `"${beforeMood}"에서 "${afterMood}"(으)로 이동하며 "${expTitle}"을 경험하셨네요. 남겨주신 조정 아이디어("${adj}")를 다음 루프의 첫 5분 행동으로 연결해 보세요.`;
+      }
+      if (barrier) {
+        return `"${beforeMood}" → "${afterMood}" 흐름 속에서 "${barrier}"이(가) 걸림돌이 되었어요. 다음 루프에서는 그 장벽을 절반 이하로 줄인 난이도로 시작해 보는 것을 추천합니다.`;
+      }
+      return `"${beforeMood}"에서 "${afterMood}"(으)로 변화가 나타났습니다. "${expTitle}"에서 마음이 편했던 순간을 한 가지만 골라 다음 루프의 출발점으로 삼아 보세요.`;
+    }
+
+    // GAS 웹훅 AI 코칭 요청
+    async function requestAiCoaching(payload) {
+      const targetUrl = FIXED_WEBHOOK_URL;
+      if (!targetUrl) return null;
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS) : null;
+
+      try {
+        const res = await fetch(targetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            event_type: 'AI_REFLECTION',
+            schema_version: '2.1',
+            app_version: 'v3.6',
+            participant_code: state.participantCode || DEFAULT_PARTICIPANT_CODE,
+            ...payload
+          }),
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || !data.ok) return null;
+        return data;
+      } catch (e) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    // 사각지대 버튼 렌더링
+    function renderBlindSpots() {
+      const container = document.getElementById('blindSpotContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      BLIND_SPOTS.forEach(spot => {
+        const active = state.blindSpots.includes(spot);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = spot;
+        btn.className = active
+          ? 'rounded-full border border-emerald-700 bg-emerald-700 px-3 py-1 text-xs font-semibold text-white transition'
+          : 'rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition';
+        btn.addEventListener('click', () => {
+          if (active) {
+            state.blindSpots = state.blindSpots.filter(s => s !== spot);
+          } else {
+            state.blindSpots = [...state.blindSpots, spot];
+          }
+          saveState();
+          renderBlindSpots();
+          syncPreviewFromInputs(false);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Growth Prime 5요소, 성찰 질문 후보, 작은 실험 후보 렌더링
+    function renderAnalysisUI() {
+      const card = document.getElementById('analysisCard');
+      if (!card) return;
+      card.classList.remove('hidden');
+
+      document.getElementById('focusFactorBadge').textContent = `집중 추천 요소: ${state.focusFactor}`;
+      document.getElementById('aiModeNotice').textContent = `${state.aiSourceLabel} · 감정(${state.emotionTag}) · 집중(${state.focusFactor})`;
+
+      const grid = document.getElementById('primeScoresGrid');
+      grid.innerHTML = '';
+      PRIME_FACTORS.forEach(factor => {
+        const val = state.primeScores[factor] ?? 6;
+        const isFocus = factor === state.focusFactor;
+        const box = document.createElement('div');
+        box.className = isFocus
+          ? 'rounded-xl border-2 border-emerald-600 bg-emerald-50 p-3 text-center'
+          : 'rounded-xl border border-slate-200 bg-stone-50 p-3 text-center';
+        box.innerHTML = `
+          <div class="text-xs font-bold ${isFocus ? 'text-emerald-900' : 'text-slate-700'}">${factor}</div>
+          <div class="mt-1 text-lg font-extrabold ${isFocus ? 'text-emerald-800' : 'text-slate-900'}">${val}/10</div>
+        `;
+        grid.appendChild(box);
+      });
+
+      const qList = document.getElementById('aiQuestionCandidates');
+      qList.innerHTML = '';
+      (state.aiQuestions || []).forEach(qText => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = state.reflectionQuestion === qText;
+        btn.className = isSelected
+          ? 'w-full rounded-xl border border-emerald-600 bg-emerald-100 px-3.5 py-2.5 text-left text-xs font-semibold text-emerald-950 sm:text-sm transition'
+          : 'w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-left text-xs text-slate-800 hover:bg-emerald-50 sm:text-sm transition';
+        btn.textContent = qText;
+        btn.addEventListener('click', () => {
+          state.reflectionQuestion = qText;
+          document.getElementById('selectedReflectionQuestionInput').value = qText;
+          saveState();
+          renderAnalysisUI();
+        });
+        qList.appendChild(btn);
+      });
+
+      const qInput = document.getElementById('selectedReflectionQuestionInput');
+      if (qInput && qInput.value !== state.reflectionQuestion) {
+        qInput.value = state.reflectionQuestion || (state.aiQuestions[0] || '');
+        state.reflectionQuestion = qInput.value;
+      }
+
+      const expList = document.getElementById('aiExperimentCandidates');
+      expList.innerHTML = '';
+      (state.aiExperiments || []).forEach(expText => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = state.selectedExperimentTitle === expText;
+        btn.className = isSelected
+          ? 'rounded-xl border border-slate-900 bg-slate-900 px-3.5 py-2 text-left text-xs font-semibold text-white transition'
+          : 'rounded-xl border border-slate-300 bg-stone-50 px-3.5 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-100 transition';
+        btn.textContent = expText;
+        btn.addEventListener('click', () => {
+          state.selectedExperimentTitle = expText;
+          document.getElementById('experimentTitleInput').value = expText;
+          saveState();
+          renderAnalysisUI();
+        });
+        expList.appendChild(btn);
+      });
+
+      const expInput = document.getElementById('experimentTitleInput');
+      if (expInput && !expInput.value && state.selectedExperimentTitle) {
+        expInput.value = state.selectedExperimentTitle;
+      }
+    }
+
+    // 입력 상태에 따라 진단/질문/실험 후보 동기화
+    function syncPreviewFromInputs(refreshCandidates) {
+      const text = (document.getElementById('experienceTextInput').value || '').trim();
+      const emotion = document.getElementById('emotionSelect').value;
+      const difficulty = document.getElementById('difficultySelect').value;
+
+      state.experienceText = text;
+      state.emotionTag = emotion;
+      state.difficulty = difficulty;
+
+      const { scores, focusFactor } = computeGrowthPrime(text, emotion, state.blindSpots);
+      state.primeScores = scores;
+      state.focusFactor = focusFactor;
+
+      const localBundle = buildLocalCoachBundle({
+        text,
+        emotion,
+        focusFactor,
+        spots: state.blindSpots,
+        difficulty
+      });
+
+      if (!state.aiQuestions.length || !state.aiExperiments.length || refreshCandidates) {
+        const prevQ = state.reflectionQuestion;
+        const prevExp = state.selectedExperimentTitle;
+        state.aiQuestions = localBundle.questions;
+        state.aiExperiments = localBundle.experiments;
+        state.aiSourceLabel = localBundle.sourceLabel;
+
+        if (!prevQ || state.aiQuestions.includes(prevQ)) {
+          state.reflectionQuestion = localBundle.questions[0];
+          const qInput = document.getElementById('selectedReflectionQuestionInput');
+          if (qInput) qInput.value = state.reflectionQuestion;
+        }
+        if (!prevExp || state.aiExperiments.includes(prevExp)) {
+          state.selectedExperimentTitle = localBundle.experiments[0];
+          const expInput = document.getElementById('experimentTitleInput');
+          if (expInput) expInput.value = state.selectedExperimentTitle;
+        }
+      }
+
+      renderAnalysisUI();
+      saveState();
+    }
+
+    // 경험 분석 및 AI 성찰 질문/실험 생성 실행
+    async function runExperienceAnalysis(forceAiRefresh) {
+      const text = (document.getElementById('experienceTextInput').value || '').trim();
+      const emotion = document.getElementById('emotionSelect').value;
+      const difficulty = document.getElementById('difficultySelect').value;
+
+      state.experienceText = text;
+      state.emotionTag = emotion;
+      state.difficulty = difficulty;
+
+      if (checkCrisis(text)) {
+        triggerCrisisSafety('loop_analysis');
+        showToast('위기 신호가 감지되어 분석과 외부 전송이 일시 중지되었습니다.');
+        return;
+      }
+
+      document.getElementById('safetyBanner').classList.add('hidden');
+      syncPreviewFromInputs(true);
+
+      const aiData = await requestAiCoaching({
+        mode: 'PLAN',
+        coach_mode: 'PLAN',
+        experience_text: text,
+        emotion_tag: emotion,
+        focus_factor: state.focusFactor,
+        prime_scores: state.primeScores,
+        blind_spots: state.blindSpots,
+        difficulty: difficulty,
+        parent_loop_id: state.parentLoopId || ''
+      });
+
+      const singleQ = aiData && typeof aiData.reflection_question === 'string' ? aiData.reflection_question.trim() : '';
+      const singleExp = aiData && typeof aiData.selected_experiment_title === 'string'
+        ? aiData.selected_experiment_title.trim()
+        : (aiData && typeof aiData.selected_experiment === 'string' ? aiData.selected_experiment.trim() : '');
+
+      const hasAiQuestions = aiData && Array.isArray(aiData.questions) && aiData.questions.length > 0;
+      const hasAiExperiments = aiData && Array.isArray(aiData.experiments) && aiData.experiments.length > 0;
+
+      if (hasAiQuestions || hasAiExperiments || singleQ || singleExp) {
+        if (hasAiQuestions) {
+          const mergedQ = singleQ && !aiData.questions.includes(singleQ)
+            ? [singleQ, ...aiData.questions]
+            : aiData.questions;
+          state.aiQuestions = mergedQ.slice(0, 4);
+        } else if (singleQ) {
+          state.aiQuestions = [singleQ, ...state.aiQuestions.filter(q => q !== singleQ)].slice(0, 4);
+        }
+
+        if ((hasAiQuestions || singleQ) && (!state.reflectionQuestion || forceAiRefresh)) {
+          state.reflectionQuestion = singleQ || state.aiQuestions[0];
+          document.getElementById('selectedReflectionQuestionInput').value = state.reflectionQuestion;
+        }
+
+        if (hasAiExperiments) {
+          const mergedExp = singleExp && !aiData.experiments.includes(singleExp)
+            ? [singleExp, ...aiData.experiments]
+            : aiData.experiments;
+          state.aiExperiments = mergedExp.slice(0, 4);
+        } else if (singleExp) {
+          state.aiExperiments = [singleExp, ...state.aiExperiments.filter(e => e !== singleExp)].slice(0, 4);
+        }
+
+        if ((hasAiExperiments || singleExp) && (!state.selectedExperimentTitle || forceAiRefresh)) {
+          state.selectedExperimentTitle = singleExp || state.aiExperiments[0];
+          document.getElementById('experimentTitleInput').value = state.selectedExperimentTitle;
+        }
+
+        state.aiSourceLabel = aiData.model ? `AI 코칭 (${aiData.model})` : 'AI 코칭 (GAS 백엔드)';
+        renderAnalysisUI();
+        saveState();
+        showToast('AI 성찰 질문과 작은 실험 후보를 업데이트했습니다.');
+      } else if (forceAiRefresh) {
+        showToast('AI 응답을 받지 못해 로컬 맥락 코칭으로 제안했습니다.');
+      }
+    }
+
+    // 웹훅 전송 함수
+    async function postWebhook(payload) {
+      const targetUrl = FIXED_WEBHOOK_URL;
+      if (!targetUrl) return;
+      try {
+        await fetch(targetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    // 작은 실험 루프 시작
+    async function handleStartLoop() {
+      const participantCode = (document.getElementById('participantCodeInput').value || '').trim() || DEFAULT_PARTICIPANT_CODE;
+      const text = (document.getElementById('experienceTextInput').value || '').trim();
+      const emotion = document.getElementById('emotionSelect').value;
+      const difficulty = document.getElementById('difficultySelect').value;
+      const preClarity = Number(document.getElementById('preClarityInput').value) || 6;
+      const expTitle = (document.getElementById('experimentTitleInput').value || '').trim();
+      const customNote = (document.getElementById('customNoteInput').value || '').trim();
+      const reflectionQ = (document.getElementById('selectedReflectionQuestionInput').value || '').trim();
+      const consentGiven = Boolean(document.getElementById('consentCheckbox').checked);
+
+      state.participantCode = participantCode;
+      state.experienceText = text;
+      state.emotionTag = emotion;
+      state.difficulty = difficulty;
+      state.preClarityScore = preClarity;
+      state.selectedExperimentTitle = expTitle;
+      state.customNote = customNote;
+      state.reflectionQuestion = reflectionQ;
+      state.consentGiven = consentGiven;
+
+      if (checkCrisis(`${text} ${expTitle} ${customNote} ${reflectionQ}`)) {
+        triggerCrisisSafety('loop_start');
+        showToast('위기 신호가 감지되어 저장 및 전송이 일시 중지되었습니다.');
+        return;
+      }
+
+      if (!expTitle) {
+        showToast('실행할 작은 실험 제목을 입력하거나 선택해 주세요.');
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      const loopId = 'loop_' + Date.now();
+      const expId = 'exp_' + Date.now();
+
+      const newLoop = {
+        loop_id: loopId,
+        parent_loop_id: state.parentLoopId || '',
+        experience_id: expId,
+        participant_code: participantCode,
+        emotion_tag: emotion,
+        experience_text: text,
+        raw_text: text,
+        focus_factor: state.focusFactor,
+        prime_scores: state.primeScores,
+        reflection_question: reflectionQ,
+        blind_spots: state.blindSpots,
+        blind_spots_confirmed_count: state.blindSpots.length,
+        experiment_difficulty: difficulty,
+        selected_experiment_title: expTitle,
+        custom_note: customNote,
+        pre_clarity_score: preClarity,
+        pre_clarity_statement: text ? text.slice(0, 120) : '',
+        status: '진행 중',
+        review_completed: false,
+        review_mood: '',
+        review_observation: '',
+        review_barrier: '',
+        review_next_adjustment: '',
+        post_clarity_score: '',
+        post_clarity_statement: '',
+        started_at: nowIso,
+        completed_at: '',
+        updated_at: nowIso,
+        latest_event_type: 'LOOP_STARTED'
+      };
+
+      state.loops.unshift(newLoop);
+      state.parentLoopId = '';
+      saveState();
+      updateParentLoopNotice();
+      renderHistory();
+      renderReviewSelect(loopId);
+
+      if (consentGiven) {
+        await postWebhook({
+          recorded_at: nowIso,
+          schema_version: '2.1',
+          app_version: 'v3.6',
+          coach_mode: 'ACTION',
+          reflection_question: reflectionQ,
+          participant_code: participantCode,
+          consent_given: true,
+          event_type: 'LOOP_STARTED',
+          latest_event_type: 'LOOP_STARTED',
+          experience_id: expId,
+          raw_text: text,
+          experience_text: text,
+          growth_prime: state.primeScores,
+          focus_factor: state.focusFactor,
+          blind_spots_confirmed_count: state.blindSpots.length,
+          loop_id: loopId,
+          parent_loop_id: newLoop.parent_loop_id,
+          status: '진행 중',
+          emotion_tag: emotion,
+          experiment_difficulty: difficulty,
+          selected_experiment_title: expTitle,
+          selected_experiment: expTitle,
+          custom_note: customNote,
+          pre_clarity_score: preClarity,
+          pre_clarity_statement: newLoop.pre_clarity_statement,
+          started_at: nowIso,
+          updated_at: nowIso
+        });
+        showToast('작은 실험 루프를 시작하고 시트에 기록했습니다.');
+      } else {
+        showToast('작은 실험 루프를 브라우저 로컬에 저장했습니다.');
+      }
+    }
+
+    // 회고 선택 드롭다운 및 요약 카드 렌더링
+    function renderReviewSelect(preferredLoopId) {
+      const select = document.getElementById('reviewLoopSelect');
+      const emptyBox = document.getElementById('reviewEmptyState');
+      const formArea = document.getElementById('reviewFormArea');
+      if (!select || !emptyBox || !formArea) return;
+
+      if (!state.loops.length) {
+        select.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        formArea.classList.add('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      formArea.classList.remove('hidden');
+
+      const currentVal = preferredLoopId || select.value || state.loops[0].loop_id;
+      select.innerHTML = '';
+      state.loops.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.loop_id;
+        opt.textContent = `${item.selected_experiment_title || item.loop_id} (${item.status || '진행 중'})`;
+        if (item.loop_id === currentVal) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      const active = state.loops.find(l => l.loop_id === select.value) || state.loops[0];
+      document.getElementById('beforeAfterSummaryCard').innerHTML = `
+        <div class="font-bold text-slate-900">${active.selected_experiment_title || '작은 실험'}</div>
+        <div class="mt-1 text-xs text-slate-600">
+          시작 감정(Before): <strong>${active.emotion_tag || '-'}</strong> ·
+          집중 요소: <strong>${active.focus_factor || '-'}</strong> ·
+          시작 명확도: <strong>${active.pre_clarity_score || '-'}/10</strong>
+        </div>
+        ${active.reflection_question ? `<div class="mt-1.5 text-xs text-emerald-900">성찰 질문: ${active.reflection_question}</div>` : ''}
+      `;
+      document.getElementById('reviewMoodSelect').value = active.review_mood || '가벼워짐';
+      document.getElementById('postClarityInput').value = active.post_clarity_score || 7;
+      document.getElementById('reviewObservationInput').value = active.review_observation || '';
+      document.getElementById('reviewBarrierInput').value = active.review_barrier || '';
+      document.getElementById('reviewAdjustmentInput').value = active.review_next_adjustment || '';
+      const hintSourceBadge = document.getElementById('aiReviewHintSourceBadge');
+      if (hintSourceBadge) {
+        hintSourceBadge.textContent = '안내 대기';
+        hintSourceBadge.className = 'rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900';
+      }
+      const hintTextEl = document.getElementById('aiReviewHintText');
+      if (hintTextEl) {
+        hintTextEl.textContent = "회고 기분과 관찰/조정 메모를 적은 뒤 '회고 힌트 생성'을 누르면 다음 실험으로 이어갈 연결 포인트를 제안합니다.";
+      }
+    }
+
+    // 회고 코칭 힌트 생성
+    async function handleGenerateReviewHint() {
+      const sel = document.getElementById('reviewLoopSelect');
+      const loop = state.loops.find(l => l.loop_id === (sel && sel.value));
+      if (!loop) return;
+
+      const afterMood = document.getElementById('reviewMoodSelect').value;
+      const obs = (document.getElementById('reviewObservationInput').value || '').trim();
+      const barrier = (document.getElementById('reviewBarrierInput').value || '').trim();
+      const adj = (document.getElementById('reviewAdjustmentInput').value || '').trim();
+
+      const combined = `${obs} ${barrier} ${adj}`;
+      if (checkCrisis(combined)) {
+        triggerCrisisSafety('review_ai_hint');
+        showToast('위기 신호가 감지되어 코칭 생성이 일시 중지되었습니다.');
+        return;
+      }
+
+      const localHint = buildLocalReviewHint(loop, afterMood, obs, barrier, adj);
+      const hintBox = document.getElementById('aiReviewHintText');
+      const sourceBadge = document.getElementById('aiReviewHintSourceBadge');
+      hintBox.textContent = localHint;
+      if (sourceBadge) {
+        sourceBadge.textContent = 'AI 회고 코칭 요청 중...';
+        sourceBadge.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900';
+      }
+
+      const aiData = await requestAiCoaching({
+        mode: 'REVIEW',
+        coach_mode: 'REVIEW',
+        loop_id: loop.loop_id,
+        parent_loop_id: loop.parent_loop_id || '',
+        before_emotion: loop.emotion_tag || '',
+        after_mood: afterMood,
+        selected_experiment: loop.selected_experiment_title || '',
+        review_observation: obs,
+        review_barrier: barrier,
+        review_next_adjustment: adj
+      });
+
+      if (aiData && typeof aiData.review_hint === 'string' && aiData.review_hint.trim()) {
+        hintBox.textContent = aiData.review_hint.trim();
+        if (sourceBadge) {
+          sourceBadge.textContent = aiData.model ? `AI 회고 코칭 (${aiData.model})` : 'AI 회고 코칭 (GAS 백엔드)';
+          sourceBadge.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900';
+        }
+        showToast('AI Before→After 회고 힌트를 생성했습니다.');
+      } else {
+        if (sourceBadge) {
+          sourceBadge.textContent = '로컬 회고 힌트 (오프라인/기본)';
+          sourceBadge.className = 'rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800';
+        }
+        showToast('로컬 회고 힌트를 생성했습니다.');
+      }
+    }
+
+    // 회고 완료 처리
+    async function handleCompleteReview() {
+      const sel = document.getElementById('reviewLoopSelect');
+      const loopId = sel && sel.value;
+      const idx = state.loops.findIndex(l => l.loop_id === loopId);
+      if (idx < 0) return;
+
+      const mood = document.getElementById('reviewMoodSelect').value;
+      const postClarity = Number(document.getElementById('postClarityInput').value) || 7;
+      const obs = (document.getElementById('reviewObservationInput').value || '').trim();
+      const barrier = (document.getElementById('reviewBarrierInput').value || '').trim();
+      const adj = (document.getElementById('reviewAdjustmentInput').value || '').trim();
+      const consentGiven = Boolean(document.getElementById('consentCheckbox').checked);
+
+      const combinedText = `${obs} ${barrier} ${adj}`;
+      if (checkCrisis(combinedText)) {
+        triggerCrisisSafety('review_complete');
+        showToast('위기 신호가 감지되어 전송이 일시 중지되었습니다.');
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      const target = {
+        ...state.loops[idx],
+        status: '완료',
+        review_completed: true,
+        review_mood: mood,
+        review_observation: obs,
+        review_barrier: barrier,
+        review_next_adjustment: adj,
+        post_clarity_score: postClarity,
+        post_clarity_statement: obs || adj || '',
+        completed_at: nowIso,
+        updated_at: nowIso,
+        latest_event_type: 'REVIEW_COMPLETED'
+      };
+
+      state.loops[idx] = target;
+      saveState();
+      renderReviewSelect(target.loop_id);
+      renderHistory();
+
+      if (consentGiven) {
+        await postWebhook({
+          recorded_at: nowIso,
+          schema_version: '2.1',
+          app_version: 'v3.6',
+          coach_mode: 'REVIEW',
+          reflection_question: target.reflection_question || '',
+          participant_code: target.participant_code || DEFAULT_PARTICIPANT_CODE,
+          consent_given: true,
+          event_type: 'REVIEW_COMPLETED',
+          latest_event_type: 'REVIEW_COMPLETED',
+          experience_id: target.experience_id || '',
+          raw_text: target.raw_text || target.experience_text || '',
+          experience_text: target.raw_text || target.experience_text || '',
+          growth_prime: target.prime_scores || state.primeScores,
+          focus_factor: target.focus_factor || '',
+          blind_spots_confirmed_count: Number(target.blind_spots_confirmed_count || 0),
+          loop_id: target.loop_id,
+          parent_loop_id: target.parent_loop_id || '',
+          status: '완료',
+          emotion_tag: target.emotion_tag || '',
+          experiment_difficulty: target.experiment_difficulty || '',
+          selected_experiment_title: target.selected_experiment_title || '',
+          selected_experiment: target.selected_experiment_title || '',
+          custom_note: target.custom_note || '',
+          pre_clarity_score: target.pre_clarity_score || '',
+          pre_clarity_statement: target.pre_clarity_statement || '',
+          review_completed: true,
+          review_mood: mood,
+          review_barrier: barrier,
+          review_observation: obs,
+          review_next_adjustment: adj,
+          post_clarity_score: postClarity,
+          post_clarity_statement: target.post_clarity_statement,
+          started_at: target.started_at || nowIso,
+          completed_at: nowIso,
+          updated_at: nowIso
+        });
+        showToast('회고를 완료하고 시트에 반영했습니다.');
+      } else {
+        showToast('회고를 브라우저 로컬에 저장했습니다.');
+      }
+    }
+
+    // 이어달리기 안내 갱신
+    function updateParentLoopNotice() {
+      const notice = document.getElementById('parentLoopNotice');
+      if (!notice) return;
+      if (state.parentLoopId) {
+        notice.textContent = `이전 루프(${state.parentLoopId})에서 이어달리기 중입니다. 새 작은 실험을 시작하면 parent_loop_id로 연결됩니다.`;
+        notice.classList.remove('hidden');
+      } else {
+        notice.textContent = '';
+        notice.classList.add('hidden');
+      }
+    }
+
+    // 성장 기록 렌더링 및 이어달리기 연결
+    function renderHistory() {
+      const box = document.getElementById('historyListContainer');
+      if (!box) return;
+      if (!state.loops.length) {
+        box.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">저장된 성장 기록이 없습니다.</div>`;
+        return;
+      }
+
+      box.innerHTML = '';
+      state.loops.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 bg-stone-50 p-4';
+        const statusBadge = item.status === '완료'
+          ? '<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">완료</span>'
+          : '<span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">진행 중</span>';
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${statusBadge}
+              <span class="text-xs font-semibold text-slate-500">${item.loop_id}</span>
+              ${item.parent_loop_id ? `<span class="text-xs text-emerald-700">← ${item.parent_loop_id}</span>` : ''}
+            </div>
+            <button type="button" data-continue-id="${item.loop_id}" class="continue-loop-btn rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition">
+              이어달리기
+            </button>
+          </div>
+          <div class="mt-2 text-sm font-bold text-slate-900">${item.selected_experiment_title || '(실험 제목 없음)'}</div>
+          <div class="mt-1 text-xs text-slate-600">
+            참여자: ${item.participant_code || DEFAULT_PARTICIPANT_CODE} ·
+            Before: ${item.emotion_tag || '-'} ·
+            After: ${item.review_mood || '-'} ·
+            난이도: ${item.experiment_difficulty || '-'}
+          </div>
+          ${item.review_observation ? `<div class="mt-1.5 text-xs text-slate-700">관찰: ${item.review_observation}</div>` : ''}
+        `;
+        box.appendChild(card);
+      });
+
+      box.querySelectorAll('.continue-loop-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parentId = btn.getAttribute('data-continue-id');
+          const parentLoop = state.loops.find(l => l.loop_id === parentId);
+          state.parentLoopId = parentId;
+          if (parentLoop) {
+            if (parentLoop.review_next_adjustment) {
+              state.experienceText = `이전 조정 아이디어 이어가기: ${parentLoop.review_next_adjustment}`;
+              document.getElementById('experienceTextInput').value = state.experienceText;
+            }
+            if (parentLoop.focus_factor && PRIME_FACTORS.includes(parentLoop.focus_factor)) {
+              state.focusFactor = parentLoop.focus_factor;
+            }
+          }
+          saveState();
+          updateParentLoopNotice();
+          switchTab('loop');
+          syncPreviewFromInputs(true);
+          showToast('이전 루프를 이어달리기로 불러왔습니다.');
+        });
+      });
+    }
+
+    // 탭 전환
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const panels = {
+        loop: document.getElementById('panelLoop'),
+        review: document.getElementById('panelReview'),
+        history: document.getElementById('panelHistory')
+      };
+      const buttons = {
+        loop: document.getElementById('tabLoopBtn'),
+        review: document.getElementById('tabReviewBtn'),
+        history: document.getElementById('tabHistoryBtn')
+      };
+
+      Object.keys(panels).forEach(key => {
+        panels[key].classList.toggle('hidden', key !== tabName);
+        if (key === tabName) {
+          buttons[key].className = 'flex-1 min-w-[155px] rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition';
+        } else {
+          buttons[key].className = 'flex-1 min-w-[155px] rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+        }
+      });
+
+      if (tabName === 'review') renderReviewSelect();
+      if (tabName === 'history') renderHistory();
+    }
+
+    // PIN 인증 모달 열기
+    function openPinModal() {
+      const modal = document.getElementById('pinModal');
+      const input = document.getElementById('operatorPinInput');
+      const err = document.getElementById('pinErrorText');
+      if (err) err.classList.add('hidden');
+      if (input) input.value = '';
+      if (modal) modal.classList.remove('hidden');
+      if (input) setTimeout(() => input.focus(), 40);
+    }
+
+    // 운영자 모드 모달 열기
+    function openOperatorModal() {
+      const modal = document.getElementById('operatorModal');
+      const urlInput = document.getElementById('webhookUrlInput');
+      const statusEl = document.getElementById('webhookTestStatus');
+      if (urlInput) urlInput.value = state.webhookUrl || FIXED_WEBHOOK_URL;
+      if (statusEl) statusEl.textContent = '';
+      updateOperatorDiagnostics();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    // 운영자 진단 항목 갱신
+    function updateOperatorDiagnostics() {
+      const out = document.getElementById('operatorDiagnosticsOutput');
+      if (!out) return;
+      const completedCount = state.loops.filter(l => l.status === '완료').length;
+      out.textContent = [
+        `버전/스키마: v3.6 / Schema v2.1`,
+        `저장된 루프 수: ${state.loops.length}건 (완료 ${completedCount}건)`,
+        `웹훅 URL: ${state.webhookUrl || FIXED_WEBHOOK_URL}`,
+        `위기 키워드 가드: 활성 (${CRISIS_KEYWORDS.length}개 패턴)`
+      ].join('\n');
+    }
+
+    // 앱 초기화 및 이벤트 등록
+    function initApp() {
+      loadState();
+      document.getElementById('participantCodeInput').value = state.participantCode || DEFAULT_PARTICIPANT_CODE;
+      document.getElementById('emotionSelect').value = state.emotionTag || '설렘·기대';
+      document.getElementById('experienceTextInput').value = state.experienceText || '';
+      document.getElementById('difficultySelect').value = state.difficulty || '보통 (15분)';
+      document.getElementById('preClarityInput').value = state.preClarityScore || 6;
+      document.getElementById('experimentTitleInput').value = state.selectedExperimentTitle || '';
+      document.getElementById('customNoteInput').value = state.customNote || '';
+      document.getElementById('consentCheckbox').checked = state.consentGiven !== false;
+
+      renderBlindSpots();
+      updateParentLoopNotice();
+      renderReviewSelect();
+      renderHistory();
+      syncPreviewFromInputs(false);
+
+      ['experienceTextInput', 'emotionSelect', 'difficultySelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => syncPreviewFromInputs(false));
+          el.addEventListener('change', () => syncPreviewFromInputs(true));
+        }
+      });
+
+      const qInputEl = document.getElementById('selectedReflectionQuestionInput');
+      if (qInputEl) {
+        qInputEl.addEventListener('input', () => {
+          state.reflectionQuestion = qInputEl.value;
+          saveState();
+        });
+      }
+
+      const expInputEl = document.getElementById('experimentTitleInput');
+      if (expInputEl) {
+        expInputEl.addEventListener('input', () => {
+          state.selectedExperimentTitle = expInputEl.value;
+          saveState();
+        });
+      }
+
+      const customNoteEl = document.getElementById('customNoteInput');
+      if (customNoteEl) {
+        customNoteEl.addEventListener('input', () => {
+          state.customNote = customNoteEl.value;
+          saveState();
+        });
+      }
+
+      const preClarityEl = document.getElementById('preClarityInput');
+      if (preClarityEl) {
+        preClarityEl.addEventListener('input', () => {
+          state.preClarityScore = Number(preClarityEl.value) || 6;
+          saveState();
+        });
+      }
+
+      const participantCodeEl = document.getElementById('participantCodeInput');
+      if (participantCodeEl) {
+        participantCodeEl.addEventListener('input', () => {
+          state.participantCode = participantCodeEl.value;
+          saveState();
+        });
+      }
+
+      document.getElementById('tabLoopBtn').addEventListener('click', () => switchTab('loop'));
+      document.getElementById('tabReviewBtn').addEventListener('click', () => switchTab('review'));
+      document.getElementById('tabHistoryBtn').addEventListener('click', () => switchTab('history'));
+
+      document.getElementById('closeSafetyBannerBtn').addEventListener('click', () => {
+        document.getElementById('safetyBanner').classList.add('hidden');
+      });
+
+      document.getElementById('analyzeExperienceBtn').addEventListener('click', () => runExperienceAnalysis(false));
+      document.getElementById('regenerateAiCoachBtn').addEventListener('click', () => runExperienceAnalysis(true));
+
+      document.getElementById('clearDraftBtn').addEventListener('click', () => {
+        state.experienceText = '';
+        state.blindSpots = [];
+        state.selectedExperimentTitle = '';
+        state.customNote = '';
+        state.reflectionQuestion = '';
+        state.parentLoopId = '';
+        document.getElementById('experienceTextInput').value = '';
+        document.getElementById('experimentTitleInput').value = '';
+        document.getElementById('customNoteInput').value = '';
+        document.getElementById('selectedReflectionQuestionInput').value = '';
+        renderBlindSpots();
+        updateParentLoopNotice();
+        syncPreviewFromInputs(true);
+        showToast('입력 내용을 초기화했습니다.');
+      });
+
+      document.getElementById('startLoopBtn').addEventListener('click', handleStartLoop);
+      document.getElementById('reviewLoopSelect').addEventListener('change', () => renderReviewSelect());
+      document.getElementById('generateReviewCoachBtn').addEventListener('click', handleGenerateReviewHint);
+      document.getElementById('completeReviewBtn').addEventListener('click', handleCompleteReview);
+
+      document.getElementById('deleteSelectedLoopBtn').addEventListener('click', () => {
+        const sel = document.getElementById('reviewLoopSelect');
+        const targetId = sel && sel.value;
+        if (!targetId) return;
+        state.loops = state.loops.filter(l => l.loop_id !== targetId);
+        saveState();
+        renderReviewSelect();
+        renderHistory();
+        showToast('선택한 루프를 로컬 목록에서 삭제했습니다.');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.loops, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `growth_navigation_v36_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const headers = ['loop_id', 'parent_loop_id', 'participant_code', 'emotion_tag', 'focus_factor', 'experiment_difficulty', 'selected_experiment_title', 'status', 'review_mood', 'review_observation', 'review_next_adjustment'];
+        const rows = state.loops.map(l => headers.map(h => `"${String(l[h] || '').replace(/"/g, '""')}"`).join(','));
+        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `growth_navigation_v36_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // 최하단 은은한 운영자 모드 버튼 & PIN(0925)/운영자 모달 이벤트
+      document.getElementById('openOperatorBtn').addEventListener('click', openPinModal);
+      document.getElementById('cancelPinBtn').addEventListener('click', () => {
+        document.getElementById('pinModal').classList.add('hidden');
+      });
+      document.getElementById('confirmPinBtn').addEventListener('click', () => {
+        const pinVal = (document.getElementById('operatorPinInput').value || '').trim();
+        if (pinVal === OPERATOR_PIN) {
+          document.getElementById('pinModal').classList.add('hidden');
+          openOperatorModal();
+        } else {
+          document.getElementById('pinErrorText').classList.remove('hidden');
+        }
+      });
+      document.getElementById('operatorPinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('confirmPinBtn').click();
+      });
+
+      document.getElementById('closeOperatorModalBtn').addEventListener('click', () => {
+        document.getElementById('operatorModal').classList.add('hidden');
+      });
+      document.getElementById('doneOperatorBtn').addEventListener('click', () => {
+        document.getElementById('operatorModal').classList.add('hidden');
+      });
+
+      document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+        state.webhookUrl = FIXED_WEBHOOK_URL;
+        document.getElementById('webhookUrlInput').value = FIXED_WEBHOOK_URL;
+        saveState();
+        updateOperatorDiagnostics();
+        document.getElementById('webhookTestStatus').textContent = '고정 엔드포인트 URL이 유지되고 있습니다. (변경 불가)';
+        showToast('수집 엔드포인트 URL은 고정값으로 유지됩니다.');
+      });
+
+      document.getElementById('resetWebhookBtn').addEventListener('click', () => {
+        state.webhookUrl = FIXED_WEBHOOK_URL;
+        document.getElementById('webhookUrlInput').value = FIXED_WEBHOOK_URL;
+        saveState();
+        updateOperatorDiagnostics();
+        document.getElementById('webhookTestStatus').textContent = '고정 엔드포인트 URL로 확인되었습니다.';
+      });
+
+      document.getElementById('pingWebhookBtn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('webhookTestStatus');
+        const targetUrl = FIXED_WEBHOOK_URL;
+        statusEl.textContent = '연결 테스트 요청 전송 중...';
+        try {
+          await fetch(targetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              event_type: 'PING',
+              schema_version: '2.1',
+              app_version: 'v3.6',
+              participant_code: state.participantCode || DEFAULT_PARTICIPANT_CODE,
+              recorded_at: new Date().toISOString()
+            })
+          });
+          statusEl.textContent = 'PING 요청 발송 완료 (no-cors). 시트 로그를 확인하세요.';
+        } catch (e) {
+          statusEl.textContent = 'PING 요청 중 오류가 발생했습니다.';
+        }
+      });
+
+      document.getElementById('runOperatorDiagnosticsBtn').addEventListener('click', () => {
+        updateOperatorDiagnostics();
+        showToast('운영자 진단을 갱신했습니다.');
+      });
+
+      document.getElementById('clearAllLocalDataBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state.loops = [];
+        state.parentLoopId = '';
+        renderReviewSelect();
+        renderHistory();
+        updateOperatorDiagnostics();
+        showToast('로컬 저장 데이터를 모두 초기화했습니다.');
+      });
+    }
+
+    initApp();
+  </script>
 </body>
 </html>
