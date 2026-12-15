@@ -1003,7 +1003,7 @@
       'use strict';
 
       // =====================================================================
-      // 1. 중앙 집중식 상수 및 UX 번역 레이어 (v1.3.2 · schema_version 2.2)
+      // 1. 중앙 집중식 상수, KST 타임스탬프 유틸리티 및 UX 번역 레이어
       // =====================================================================
       const APP_CONFIG = Object.freeze({
         appName: '우주소나무 성장 내비게이션 OS',
@@ -1011,9 +1011,60 @@
         appVersion: 'os_growth_navigation_os_v1_3.2_priority_ux_edition',
         schemaVersion: '2.2',
         storageKey: 'growth_navigation_os_v1',
-        webhookUrl: 'https://script.google.com/macros/s/AKfycbwe9uY3X18X0qE0i5nOIXEBFsL_9QMrT3dR3t-pQ3z5P9W_vQ2xY7kN1mR4oT8pL6vG/exec',
-        operatorPin: '0925'
+        webhookUrl: 'https://script.google.com/macros/s/AKfycbzLwxnoh0d7R04J8uge9P5LXrzU8Q3vXaqcWvDmRpoKE3lJ1fML-Oc3TlfZotdOOq1s/exec',
+        operatorPin: '0925',
+        timezone: 'Asia/Seoul',
+        kstOffsetLabel: '+09:00'
       });
+
+      /**
+       * 주어진 Date(기본값 현재 시각)를 한국 표준시(KST, UTC+9, Asia/Seoul)
+       * ISO-8601 형식(`YYYY-MM-DDTHH:mm:ss+09:00`)으로 반환합니다.
+       */
+      function getKstIsoTimestamp(dateInput) {
+        const baseDate = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
+        const safeDate = Number.isNaN(baseDate.getTime()) ? new Date() : baseDate;
+        try {
+          const formatter = new Intl.DateTimeFormat('sv-SE', {
+            timeZone: APP_CONFIG.timezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          });
+          // 'sv-SE' 로케일은 'YYYY-MM-DD HH:mm:ss' 형태로 반환합니다.
+          const formatted = formatter.format(safeDate).replace(' ', 'T');
+          return `${formatted}${APP_CONFIG.kstOffsetLabel}`;
+        } catch (err) {
+          // 폴백: UTC 시각에 9시간을 더해 KST 오프셋으로 포맷팅
+          const kstMs = safeDate.getTime() + 9 * 60 * 60 * 1000;
+          const kstDate = new Date(kstMs);
+          const pad = n => String(n).padStart(2, '0');
+          return (
+            `${kstDate.getUTCFullYear()}-${pad(kstDate.getUTCMonth() + 1)}-${pad(kstDate.getUTCDate())}` +
+            `T${pad(kstDate.getUTCHours())}:${pad(kstDate.getUTCMinutes())}:${pad(kstDate.getUTCSeconds())}` +
+            `${APP_CONFIG.kstOffsetLabel}`
+          );
+        }
+      }
+
+      /**
+       * 한국 표준시(KST) 기준 날짜(`YYYY-MM-DD`)를 반환합니다.
+       */
+      function getKstDateString(dateInput) {
+        return getKstIsoTimestamp(dateInput).slice(0, 10);
+      }
+
+      /**
+       * 한국 표준시(KST) 기준 읽기 쉬운 시각 문자열(`YYYY-MM-DD HH:mm:ss KST`)을 반환합니다.
+       */
+      function getKstDisplayString(dateInput) {
+        const iso = getKstIsoTimestamp(dateInput);
+        return `${iso.slice(0, 10)} ${iso.slice(11, 19)} KST`;
+      }
 
       const OS_CONSTANTS = Object.freeze({
         areas: Object.freeze({
@@ -1381,7 +1432,7 @@
         return {
           loop_id: String(item.loop_id || `loop_${Date.now()}_${index || 0}`),
           parent_loop_id: String(item.parent_loop_id || ''),
-          created_at: String(item.created_at || new Date().toISOString().slice(0, 10)),
+          created_at: String(item.created_at || getKstDateString()),
           emotion_tag: String(item.emotion_tag || '호기심'),
           when_condition: String(item.when_condition || ''),
           expected_result: String(item.expected_result || ''),
@@ -1408,7 +1459,7 @@
           title: String(item.title || UX_LABELS.growthCase),
           role: String(item.role || '성장 기록자'),
           takeaway: String(item.takeaway || ''),
-          created_at: String(item.created_at || new Date().toISOString().slice(0, 10))
+          created_at: String(item.created_at || getKstDateString())
         };
       }
 
@@ -1527,7 +1578,7 @@
       }
 
       // =====================================================================
-      // 3. 안전 가드 & 웹훅 & 토스트 유틸리티
+      // 3. 안전 가드 & KST 웹훅 & 토스트 유틸리티
       // =====================================================================
       function hasCrisisSignal(text) {
         const target = String(text || '').toLowerCase();
@@ -1547,12 +1598,15 @@
 
       function sendWebhookEvent(eventType, extraPayload) {
         try {
+          const kstNow = getKstIsoTimestamp();
           const payload = {
             event_type: String(eventType || OS_CONSTANTS.webhookEvents.ping),
             schema_version: APP_CONFIG.schemaVersion,
             app_version: APP_CONFIG.appVersion,
             release_label: APP_CONFIG.versionLabel,
-            recorded_at: new Date().toISOString(),
+            timezone: APP_CONFIG.timezone,
+            recorded_at: kstNow,
+            recorded_at_kst: kstNow,
             ...(extraPayload && typeof extraPayload === 'object' ? extraPayload : {})
           };
           fetch(APP_CONFIG.webhookUrl, {
@@ -1735,8 +1789,8 @@
         setText(
           'dataSourceIndicator',
           state.sampleMode
-            ? '● 샘플 데이터 프리로드 활성 (수정 시 내 기록으로 바로 반영)'
-            : '● 저장소 동기화 활성 (growth_navigation_os_v1 · v2.2)'
+            ? '● 샘플 데이터 프리로드 활성'
+            : '● 저장소 동기화 활성 (v2.2)'
         );
         setText(
           'headerSummaryStats',
@@ -2628,7 +2682,7 @@
           title: lp.selected_experiment_title,
           role: `${lp.focus_factor} 실험자`,
           takeaway,
-          created_at: new Date().toISOString().slice(0, 10)
+          created_at: getKstDateString()
         }, 0));
         state.sampleMode = false;
         persistState();
@@ -2680,11 +2734,12 @@
           return;
         }
 
+        const kstCreatedDate = getKstDateString();
         const finalTitle = expVal || `${whenVal.slice(0, 24)} 작은 실험`;
         const newLoop = normalizeLoopItem({
           loop_id: `loop_${Date.now()}`,
           parent_loop_id: state.relayParentId || '',
-          created_at: new Date().toISOString().slice(0, 10),
+          created_at: kstCreatedDate,
           emotion_tag: emotionTag,
           when_condition: whenVal,
           expected_result: resVal,
@@ -2715,6 +2770,7 @@
         sendWebhookEvent(OS_CONSTANTS.webhookEvents.loopStarted, {
           loop_id: newLoop.loop_id,
           parent_loop_id: newLoop.parent_loop_id,
+          created_at_kst: newLoop.created_at,
           focus_factor: newLoop.focus_factor,
           pre_clarity_score: newLoop.pre_clarity_score
         });
@@ -2772,16 +2828,20 @@
       }
 
       // =====================================================================
-      // 7. JSON / CSV 백업 내보내기 & 가져오기 & 운영자 콘솔
+      // 7. JSON / CSV 백업 내보내기 & 가져오기 & 운영자 콘솔 (KST 기준)
       // =====================================================================
       function exportJsonFile() {
         try {
+          const kstNow = getKstIsoTimestamp();
+          const kstDate = getKstDateString();
           const payload = {
             app: APP_CONFIG.appName,
             version: APP_CONFIG.versionLabel,
             app_version: APP_CONFIG.appVersion,
             schema_version: APP_CONFIG.schemaVersion,
-            exported_at: new Date().toISOString(),
+            timezone: APP_CONFIG.timezone,
+            exported_at: kstNow,
+            exported_at_kst: kstNow,
             loops: state.loops,
             cases: state.cases,
             custom_rules: state.customRules,
@@ -2793,7 +2853,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${APP_CONFIG.appVersion}_${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = `${APP_CONFIG.appVersion}_${kstDate}_KST.json`;
           a.click();
           URL.revokeObjectURL(url);
           showToast('JSON 백업 파일을 내보냈습니다.');
@@ -2804,6 +2864,7 @@
 
       function exportCsvFile() {
         try {
+          const kstDate = getKstDateString();
           const headers = [
             'loop_id',
             'parent_loop_id',
@@ -2828,7 +2889,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${APP_CONFIG.appVersion}_${new Date().toISOString().slice(0, 10)}.csv`;
+          a.download = `${APP_CONFIG.appVersion}_${kstDate}_KST.csv`;
           a.click();
           URL.revokeObjectURL(url);
           showToast('CSV 백업 파일을 내보냈습니다.');
@@ -2934,6 +2995,8 @@
           `버전 라벨: ${APP_CONFIG.versionLabel}`,
           `app_version: ${APP_CONFIG.appVersion}`,
           `schema_version: ${APP_CONFIG.schemaVersion}`,
+          `시간대 기준: ${APP_CONFIG.timezone} (UTC${APP_CONFIG.kstOffsetLabel})`,
+          `현재 시각: ${getKstIsoTimestamp()}`,
           `localStorage 키: ${APP_CONFIG.storageKey}`,
           `누적 루프: ${metrics.totalLoops}개 / 7일 전후 회고 완료: ${metrics.completedCount}건 / 성장 사례: ${metrics.caseCount}건 / 스트릭: ${metrics.streakDays}일`,
           `현재 단계: ${metrics.stage.label} / 성장 방식: ${metrics.growthType}`,
@@ -3222,7 +3285,7 @@
                 title: titleVal,
                 role: roleVal || '성장 기록자',
                 takeaway: takeVal,
-                created_at: new Date().toISOString().slice(0, 10)
+                created_at: getKstDateString()
               }, 0));
               resetCaseFormState();
               showToast(`${UX_LABELS.growthCase}를 저장했습니다.`);
@@ -3319,8 +3382,9 @@
         const pingBtn = document.getElementById('runWebhookPingBtn');
         if (pingBtn) {
           pingBtn.addEventListener('click', () => {
+            const kstStamp = getKstDisplayString();
             sendWebhookEvent(OS_CONSTANTS.webhookEvents.ping, { trigger: 'operator_console' });
-            setText('operatorActionStatus', `${UX_LABELS.pingLabel} 신호를 전송했습니다. (${new Date().toLocaleTimeString('ko-KR')})`);
+            setText('operatorActionStatus', `${UX_LABELS.pingLabel} 신호를 전송했습니다. (${kstStamp})`);
             showToast(`${UX_LABELS.pingLabel}를 전송했습니다.`);
           });
         }
