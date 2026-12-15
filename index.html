@@ -1003,30 +1003,43 @@
       'use strict';
 
       // =====================================================================
-      // 1. 중앙 집중식 상수, KST 타임스탬프 유틸리티 및 UX 번역 레이어
+      // 1. 중앙 집중식 상수 및 UX 번역 레이어 (v1.3.2 · schema_version 2.2 · KST)
       // =====================================================================
-      const APP_CONFIG = Object.freeze({
-        appName: '우주소나무 성장 내비게이션 OS',
-        versionLabel: 'Growth Navigation OS v1.3.2 (Priority UX Edition)',
-        appVersion: 'os_growth_navigation_os_v1_3.2_priority_ux_edition',
-        schemaVersion: '2.2',
-        storageKey: 'growth_navigation_os_v1',
-        webhookUrl: 'https://script.google.com/macros/s/AKfycbzLwxnoh0d7R04J8uge9P5LXrzU8Q3vXaqcWvDmRpoKE3lJ1fML-Oc3TlfZotdOOq1s/exec',
-        operatorPin: '0925',
-        timezone: 'Asia/Seoul',
-        kstOffsetLabel: '+09:00'
-      });
+      const KST_TIMEZONE = 'Asia/Seoul';
+      const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+      const KST_BLIND_SUFFIX = ' \u00b7 \ud55c\uad6d \ud45c\uc900\uc2dc(KST, UTC+9) \uae30\ub85d';
 
-      /**
-       * 주어진 Date(기본값 현재 시각)를 한국 표준시(KST, UTC+9, Asia/Seoul)
-       * ISO-8601 형식(`YYYY-MM-DDTHH:mm:ss+09:00`)으로 반환합니다.
-       */
+      function stripBlindKstLabel(rawText) {
+        return String(rawText ?? '').split(KST_BLIND_SUFFIX).join('');
+      }
+
+      function getKstDateString(dateInput) {
+        const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
+        const kstDate = new Date(d.getTime() + KST_OFFSET_MS);
+        const yyyy = kstDate.getUTCFullYear();
+        const mm = String(kstDate.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(kstDate.getUTCDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
       function getKstIsoTimestamp(dateInput) {
-        const baseDate = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
-        const safeDate = Number.isNaN(baseDate.getTime()) ? new Date() : baseDate;
+        const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
+        const kstDate = new Date(d.getTime() + KST_OFFSET_MS);
+        const yyyy = kstDate.getUTCFullYear();
+        const mm = String(kstDate.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(kstDate.getUTCDate()).padStart(2, '0');
+        const hh = String(kstDate.getUTCHours()).padStart(2, '0');
+        const mi = String(kstDate.getUTCMinutes()).padStart(2, '0');
+        const ss = String(kstDate.getUTCSeconds()).padStart(2, '0');
+        const ms = String(kstDate.getUTCMilliseconds()).padStart(3, '0');
+        return `${yyyy}-${mm}-${dd}T${hh}:${mi}:${ss}.${ms}+09:00`;
+      }
+
+      function getKstDisplayTimestamp(dateInput) {
+        const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
         try {
-          const formatter = new Intl.DateTimeFormat('sv-SE', {
-            timeZone: APP_CONFIG.timezone,
+          const formatted = new Intl.DateTimeFormat('ko-KR', {
+            timeZone: KST_TIMEZONE,
             year: 'numeric',
             month: '2-digit',
             day: '2-digit',
@@ -1034,37 +1047,23 @@
             minute: '2-digit',
             second: '2-digit',
             hour12: false
-          });
-          // 'sv-SE' 로케일은 'YYYY-MM-DD HH:mm:ss' 형태로 반환합니다.
-          const formatted = formatter.format(safeDate).replace(' ', 'T');
-          return `${formatted}${APP_CONFIG.kstOffsetLabel}`;
-        } catch (err) {
-          // 폴백: UTC 시각에 9시간을 더해 KST 오프셋으로 포맷팅
-          const kstMs = safeDate.getTime() + 9 * 60 * 60 * 1000;
-          const kstDate = new Date(kstMs);
-          const pad = n => String(n).padStart(2, '0');
-          return (
-            `${kstDate.getUTCFullYear()}-${pad(kstDate.getUTCMonth() + 1)}-${pad(kstDate.getUTCDate())}` +
-            `T${pad(kstDate.getUTCHours())}:${pad(kstDate.getUTCMinutes())}:${pad(kstDate.getUTCSeconds())}` +
-            `${APP_CONFIG.kstOffsetLabel}`
-          );
+          }).format(d);
+          return stripBlindKstLabel(`${formatted} KST`);
+        } catch (e) {
+          return stripBlindKstLabel(`${getKstIsoTimestamp(d).replace('T', ' ').slice(0, 19)} KST`);
         }
       }
 
-      /**
-       * 한국 표준시(KST) 기준 날짜(`YYYY-MM-DD`)를 반환합니다.
-       */
-      function getKstDateString(dateInput) {
-        return getKstIsoTimestamp(dateInput).slice(0, 10);
-      }
-
-      /**
-       * 한국 표준시(KST) 기준 읽기 쉬운 시각 문자열(`YYYY-MM-DD HH:mm:ss KST`)을 반환합니다.
-       */
-      function getKstDisplayString(dateInput) {
-        const iso = getKstIsoTimestamp(dateInput);
-        return `${iso.slice(0, 10)} ${iso.slice(11, 19)} KST`;
-      }
+      const APP_CONFIG = Object.freeze({
+        appName: '우주소나무 성장 내비게이션 os_growth_navigation_os_v1_3_2_priority_ux_edition',
+        versionLabel: 'Growth Navigation OS v1.3.2 (Priority UX Edition)',
+        appVersion: 'os_growth_navigation_os_v1_3.2_priority_ux_edition',
+        schemaVersion: '2.2',
+        timezone: KST_TIMEZONE,
+        storageKey: 'growth_navigation_os_v1',
+        webhookUrl: 'https://script.google.com/macros/s/AKfycbzLwxnoh0d7R04J8uge9P5LXrzU8Q3vXaqcWvDmRpoKE3lJ1fML-Oc3TlfZotdOOq1s/exec',
+        operatorPin: '0925'
+      });
 
       const OS_CONSTANTS = Object.freeze({
         areas: Object.freeze({
@@ -1550,6 +1549,7 @@
           const toSave = {
             schema_version: APP_CONFIG.schemaVersion,
             app_version: APP_CONFIG.appVersion,
+            timezone: APP_CONFIG.timezone,
             activeArea: state.activeArea,
             sampleMode: state.sampleMode,
             manualStageIndex: state.manualStageIndex,
@@ -1578,7 +1578,7 @@
       }
 
       // =====================================================================
-      // 3. 안전 가드 & KST 웹훅 & 토스트 유틸리티
+      // 3. 안전 가드 & 웹훅 (KST 기록 시각) & 토스트 유틸리티
       // =====================================================================
       function hasCrisisSignal(text) {
         const target = String(text || '').toLowerCase();
@@ -1598,15 +1598,17 @@
 
       function sendWebhookEvent(eventType, extraPayload) {
         try {
-          const kstNow = getKstIsoTimestamp();
+          const now = new Date();
+          const kstIso = getKstIsoTimestamp(now);
           const payload = {
             event_type: String(eventType || OS_CONSTANTS.webhookEvents.ping),
             schema_version: APP_CONFIG.schemaVersion,
             app_version: APP_CONFIG.appVersion,
             release_label: APP_CONFIG.versionLabel,
             timezone: APP_CONFIG.timezone,
-            recorded_at: kstNow,
-            recorded_at_kst: kstNow,
+            recorded_at: kstIso,
+            recorded_at_kst: kstIso,
+            recorded_date_kst: getKstDateString(now),
             ...(extraPayload && typeof extraPayload === 'object' ? extraPayload : {})
           };
           fetch(APP_CONFIG.webhookUrl, {
@@ -1623,7 +1625,7 @@
       }
 
       function escapeHtml(str) {
-        return String(str ?? '')
+        return stripBlindKstLabel(String(str ?? ''))
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -1633,19 +1635,19 @@
 
       function setText(id, text) {
         const el = document.getElementById(id);
-        if (el) el.textContent = String(text ?? '');
+        if (el) el.textContent = stripBlindKstLabel(String(text ?? ''));
       }
 
       function setHtml(id, html) {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = String(html ?? '');
+        if (el) el.innerHTML = stripBlindKstLabel(String(html ?? ''));
       }
 
       let toastTimer = null;
       function showToast(message) {
         const el = document.getElementById('toastBanner');
         if (!el) return;
-        el.textContent = String(message || '');
+        el.textContent = stripBlindKstLabel(String(message || ''));
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
@@ -1654,7 +1656,7 @@
       }
 
       function copyTextSafe(text) {
-        const value = String(text || '');
+        const value = stripBlindKstLabel(String(text || ''));
         try {
           const ta = document.createElement('textarea');
           ta.value = value;
@@ -1789,8 +1791,8 @@
         setText(
           'dataSourceIndicator',
           state.sampleMode
-            ? '● 샘플 데이터 프리로드 활성'
-            : '● 저장소 동기화 활성 (v2.2)'
+            ? '● 샘플 데이터 프리로드 활성 (수정 시 내 기록으로 바로 반영)'
+            : '● 저장소 동기화 활성 (growth_navigation_os_v1 · v2.2)'
         );
         setText(
           'headerSummaryStats',
@@ -1858,11 +1860,11 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full text-left rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-[11px] text-slate-300 hover:border-sky-400/50 hover:text-sky-200 transition';
-            btn.textContent = qText;
+            btn.textContent = stripBlindKstLabel(qText);
             btn.addEventListener('click', () => {
               const whenInp = document.getElementById('whenConditionInput');
               if (whenInp && !whenInp.value.trim()) {
-                whenInp.value = qText;
+                whenInp.value = stripBlindKstLabel(qText);
               }
               showToast('성찰 질문을 입력란에 반영했습니다.');
             });
@@ -1876,9 +1878,9 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'w-full text-left rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-[11px] font-medium text-amber-200 hover:border-amber-400/60 transition';
-            btn.textContent = eText;
+            btn.textContent = stripBlindKstLabel(eText);
             btn.addEventListener('click', () => {
-              if (expInput) expInput.value = eText;
+              if (expInput) expInput.value = stripBlindKstLabel(eText);
               showToast('오늘 실행할 작은 실험으로 선택했습니다.');
             });
             eList.appendChild(btn);
@@ -1887,7 +1889,6 @@
       }
 
       function renderHomeArea(loops, metrics) {
-        // 1) 오늘의 AI 코치
         setText(
           'coachContextBadge',
           `${metrics.stage.label} · ${metrics.streakDays}일 스트릭 · ${metrics.growthType}`
@@ -1906,7 +1907,6 @@
           : '';
         setHtml('aiCoachMessageBox', `<p>${coachVariants[vIdx]}</p>${customReplyHtml}`);
 
-        // 2) 활성 루프 목록 & 7일 전후 회고
         const latestLoop = loops.length ? loops[loops.length - 1] : null;
         setText(
           'homeExperimentSubtext',
@@ -1936,7 +1936,7 @@
               const opt = document.createElement('option');
               opt.value = lp.loop_id;
               const badgeText = lp.status === OS_CONSTANTS.loopStatus.completed ? '회고 완료' : '진행 중';
-              opt.textContent = `[${badgeText}] ${lp.selected_experiment_title}`;
+              opt.textContent = stripBlindKstLabel(`[${badgeText}] ${lp.selected_experiment_title}`);
               selectEl.appendChild(opt);
             });
 
@@ -1975,7 +1975,6 @@
           }
         }
 
-        // 3) 성장 스트릭
         setText('streakDaysBig', `${metrics.streakDays}일`);
         setText(
           'streakEncouragementText',
@@ -1990,12 +1989,11 @@
           loops.slice(-4).reverse().forEach(lp => {
             const chip = document.createElement('span');
             chip.className = 'rounded-full border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-slate-300';
-            chip.textContent = `${lp.created_at} · ${lp.selected_experiment_title}`;
+            chip.textContent = stripBlindKstLabel(`${lp.created_at} · ${lp.selected_experiment_title}`);
             chipsBox.appendChild(chip);
           });
         }
 
-        // 4) 현재 성장 단계 (인터랙티브 스테퍼)
         setText(
           'stageProgressBadge',
           `${metrics.stage.label} 단계${metrics.isManualStage ? ' · 직접 선택됨' : ' · 자동 판별'}`
@@ -2057,15 +2055,14 @@
         );
         if (postRange) postRange.value = String(nextPost);
         if (postLabel) postLabel.textContent = String(nextPost);
-        if (obsInput) obsInput.value = lp.review_observation || '';
-        if (adjInput) adjInput.value = lp.review_adjustment || '';
+        if (obsInput) obsInput.value = stripBlindKstLabel(lp.review_observation || '');
+        if (adjInput) adjInput.value = stripBlindKstLabel(lp.review_adjustment || '');
         if (afterEmo && lp.after_emotion) afterEmo.value = lp.after_emotion;
       }
 
       function renderJourneyArea(loops, cases, metrics) {
         setText('timelineCountBadge', `총 ${metrics.totalLoops}개 루프 · 이어달리기 ${metrics.relayCount}개`);
 
-        // 이어달리기 체인 요약
         const chainBox = document.getElementById('relayChainOverview');
         if (chainBox) {
           if (!loops.length) {
@@ -2087,7 +2084,6 @@
           }
         }
 
-        // 1) 성장 타임라인 (이어달리기 + 성장 사례로 승격)
         const container = document.getElementById('timelineCardsContainer');
         if (container) {
           if (!loops.length) {
@@ -2153,14 +2149,12 @@
           }
         }
 
-        // 2) 명확도 변화 차트
         setText(
           'clarityDeltaBadge',
           `평균 ${UX_LABELS.beforeShort}→${UX_LABELS.afterShort} 변화 ${metrics.avgClarityDelta >= 0 ? '+' : ''}${metrics.avgClarityDelta.toFixed(1)}`
         );
         renderClarityChartSvg(loops);
 
-        // 3) 성장 스토리 요약 & 성장 사례 CRUD
         setHtml(
           'journeyStoryNarrative',
           loops.length
@@ -2217,9 +2211,9 @@
                   const hEl = document.getElementById('caseFormHeading');
                   const sBtn = document.getElementById('saveGrowthCaseBtn');
                   const cancelBtn = document.getElementById('cancelEditCaseBtn');
-                  if (tInp) tInp.value = c.title;
-                  if (rInp) rInp.value = c.role;
-                  if (kInp) kInp.value = c.takeaway;
+                  if (tInp) tInp.value = stripBlindKstLabel(c.title);
+                  if (rInp) rInp.value = stripBlindKstLabel(c.role);
+                  if (kInp) kInp.value = stripBlindKstLabel(c.takeaway);
                   if (hEl) hEl.textContent = `${UX_LABELS.growthCase} 수정 중`;
                   if (sBtn) sBtn.textContent = '수정 내용 저장';
                   if (cancelBtn) cancelBtn.classList.remove('hidden');
@@ -2253,7 +2247,7 @@
           svg.innerHTML = `
             <rect x="0" y="0" width="640" height="230" fill="#0b1220" />
             <text x="320" y="118" text-anchor="middle" font-size="13" fill="#94a3b8">
-              실험 루프를 시작하면 ${UX_LABELS.beforeShort} · ${UX_LABELS.afterShort} 명확도 변화가 표시됩니다.
+              실험 루프를 시작하면 ${escapeHtml(UX_LABELS.beforeShort)} · ${escapeHtml(UX_LABELS.afterShort)} 명확도 변화가 표시됩니다.
             </text>
           `;
           return;
@@ -2314,7 +2308,6 @@
       }
 
       function renderProfileArea(metrics, cases) {
-        // 1) 나의 성장 방식
         setText('growthTypeHeading', metrics.growthType);
         setText('growthTypeDescription', metrics.growthTypeDesc);
         setText('growthTypeConfidenceChip', `신뢰도 ${metrics.confidence}%`);
@@ -2351,7 +2344,6 @@
           });
         }
 
-        // 2) 나의 강점
         setText(
           'topStrengthsSummaryChip',
           `핵심 강점: ${metrics.primaryStrength} · ${metrics.secondaryStrength} · ${metrics.thirdStrength}`
@@ -2379,7 +2371,6 @@
           `).join('')
         );
 
-        // 3) 나의 성장 조건
         renderConditionsRadarSvg(metrics.avgPrime, metrics.latestPrime);
         const conditionNotes = [
           {
@@ -2418,7 +2409,6 @@
           }).join('')
         );
 
-        // 4) 앞으로의 방향 지도
         renderLifeDirectionSvg();
       }
 
@@ -2553,7 +2543,7 @@
 
         const noteInput = document.getElementById('lifeNodeReflectionInput');
         if (noteInput) {
-          noteInput.value = (state.lifeNodeNotes && state.lifeNodeNotes[activeNode.id]) || '';
+          noteInput.value = stripBlindKstLabel((state.lifeNodeNotes && state.lifeNodeNotes[activeNode.id]) || '');
         }
 
         const startBtn = document.getElementById('startLifeNodeExperimentBtn');
@@ -2634,11 +2624,11 @@
         const whenInput = document.getElementById('whenConditionInput');
         const resInput = document.getElementById('expectedResultInput');
         if (expInput) {
-          expInput.value = String(title || '');
+          expInput.value = stripBlindKstLabel(String(title || ''));
           expInput.focus();
         }
-        if (whenInput && whenText) whenInput.value = String(whenText);
-        if (resInput && resultText) resInput.value = String(resultText);
+        if (whenInput && whenText) whenInput.value = stripBlindKstLabel(String(whenText));
+        if (resInput && resultText) resInput.value = stripBlindKstLabel(String(resultText));
         const box = document.getElementById('moduleRecordBox');
         if (box) {
           try {
@@ -2660,14 +2650,16 @@
         const whenInput = document.getElementById('whenConditionInput');
         const resInput = document.getElementById('expectedResultInput');
         if (expInput) {
-          expInput.value = `${sourceLoop.selected_experiment_title} (이어달리기)`;
+          expInput.value = stripBlindKstLabel(`${sourceLoop.selected_experiment_title} (이어달리기)`);
           expInput.focus();
         }
         if (whenInput) {
-          whenInput.value = sourceLoop.review_adjustment || sourceLoop.when_condition || '';
+          whenInput.value = stripBlindKstLabel(sourceLoop.review_adjustment || sourceLoop.when_condition || '');
         }
         if (resInput) {
-          resInput.value = sourceLoop.expected_result || `${UX_LABELS.beforeShort}→${UX_LABELS.afterShort} 연결이 한층 선명해진다`;
+          resInput.value = stripBlindKstLabel(
+            sourceLoop.expected_result || `${UX_LABELS.beforeShort}→${UX_LABELS.afterShort} 연결이 한층 선명해진다`
+          );
         }
         showToast('이어달리기 연결이 준비되었습니다. 시작 버튼을 눌러 루프를 이어가세요.');
       }
@@ -2715,13 +2707,13 @@
         const emoSel = document.getElementById('beforeEmotionSelect');
         const blindInp = document.getElementById('blindSpotInput');
 
-        const whenVal = (whenInp ? whenInp.value : '').trim();
-        const resVal = (resInp ? resInp.value : '').trim();
-        const expVal = (expInp ? expInp.value : '').trim();
+        const whenVal = stripBlindKstLabel((whenInp ? whenInp.value : '')).trim();
+        const resVal = stripBlindKstLabel((resInp ? resInp.value : '')).trim();
+        const expVal = stripBlindKstLabel((expInp ? expInp.value : '')).trim();
         const focusFactor = focusSel ? focusSel.value : OS_CONSTANTS.primeFactors[0];
         const preClarity = clampScore(preRange ? preRange.value : OS_CONSTANTS.defaultPreClarity, OS_CONSTANTS.defaultPreClarity);
         const emotionTag = emoSel ? emoSel.value : '호기심';
-        const blindSpot = (blindInp ? blindInp.value : '').trim();
+        const blindSpot = stripBlindKstLabel((blindInp ? blindInp.value : '')).trim();
 
         const combinedText = `${whenVal} ${resVal} ${expVal} ${blindSpot}`;
         if (hasCrisisSignal(combinedText)) {
@@ -2734,12 +2726,14 @@
           return;
         }
 
-        const kstCreatedDate = getKstDateString();
+        const kstDate = getKstDateString();
+        const kstTimestamp = getKstIsoTimestamp();
         const finalTitle = expVal || `${whenVal.slice(0, 24)} 작은 실험`;
         const newLoop = normalizeLoopItem({
           loop_id: `loop_${Date.now()}`,
           parent_loop_id: state.relayParentId || '',
-          created_at: kstCreatedDate,
+          created_at: kstDate,
+          created_at_kst: kstTimestamp,
           emotion_tag: emotionTag,
           when_condition: whenVal,
           expected_result: resVal,
@@ -2770,7 +2764,6 @@
         sendWebhookEvent(OS_CONSTANTS.webhookEvents.loopStarted, {
           loop_id: newLoop.loop_id,
           parent_loop_id: newLoop.parent_loop_id,
-          created_at_kst: newLoop.created_at,
           focus_factor: newLoop.focus_factor,
           pre_clarity_score: newLoop.pre_clarity_score
         });
@@ -2790,8 +2783,8 @@
 
         const afterEmotion = afterEmoEl ? afterEmoEl.value : '명료함';
         const postClarity = clampScore(postRangeEl ? postRangeEl.value : OS_CONSTANTS.defaultPostClarity, OS_CONSTANTS.defaultPostClarity);
-        const observation = (obsInputEl ? obsInputEl.value : '').trim();
-        const adjustment = (adjInputEl ? adjInputEl.value : '').trim();
+        const observation = stripBlindKstLabel((obsInputEl ? obsInputEl.value : '')).trim();
+        const adjustment = stripBlindKstLabel((adjInputEl ? adjInputEl.value : '')).trim();
 
         if (hasCrisisSignal(`${observation} ${adjustment}`)) {
           triggerCrisisGuard('complete_review');
@@ -2807,6 +2800,7 @@
         const updated = {
           ...state.loops[idx],
           status: OS_CONSTANTS.loopStatus.completed,
+          reviewed_at_kst: getKstIsoTimestamp(),
           after_emotion: afterEmotion,
           post_clarity_score: postClarity,
           review_observation: observation || `${UX_LABELS.review7d}를 통해 전·후 변화를 확인했습니다.`,
@@ -2828,20 +2822,20 @@
       }
 
       // =====================================================================
-      // 7. JSON / CSV 백업 내보내기 & 가져오기 & 운영자 콘솔 (KST 기준)
+      // 7. JSON / CSV 백업 내보내기 & 가져오기 & 운영자 콘솔 (KST 시각)
       // =====================================================================
       function exportJsonFile() {
         try {
-          const kstNow = getKstIsoTimestamp();
-          const kstDate = getKstDateString();
+          const now = new Date();
+          const kstIso = getKstIsoTimestamp(now);
           const payload = {
             app: APP_CONFIG.appName,
             version: APP_CONFIG.versionLabel,
             app_version: APP_CONFIG.appVersion,
             schema_version: APP_CONFIG.schemaVersion,
             timezone: APP_CONFIG.timezone,
-            exported_at: kstNow,
-            exported_at_kst: kstNow,
+            exported_at: kstIso,
+            exported_at_kst: kstIso,
             loops: state.loops,
             cases: state.cases,
             custom_rules: state.customRules,
@@ -2853,7 +2847,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${APP_CONFIG.appVersion}_${kstDate}_KST.json`;
+          a.download = `${APP_CONFIG.appVersion}_${getKstDateString(now)}.json`;
           a.click();
           URL.revokeObjectURL(url);
           showToast('JSON 백업 파일을 내보냈습니다.');
@@ -2864,7 +2858,7 @@
 
       function exportCsvFile() {
         try {
-          const kstDate = getKstDateString();
+          const now = new Date();
           const headers = [
             'loop_id',
             'parent_loop_id',
@@ -2882,14 +2876,14 @@
             'review_adjustment'
           ];
           const rows = state.loops.map(lp =>
-            headers.map(h => `"${String(lp[h] ?? '').replace(/"/g, '""')}"`).join(',')
+            headers.map(h => `"${stripBlindKstLabel(String(lp[h] ?? '')).replace(/"/g, '""')}"`).join(',')
           );
           const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${APP_CONFIG.appVersion}_${kstDate}_KST.csv`;
+          a.download = `${APP_CONFIG.appVersion}_${getKstDateString(now)}.csv`;
           a.click();
           URL.revokeObjectURL(url);
           showToast('CSV 백업 파일을 내보냈습니다.');
@@ -2990,18 +2984,17 @@
       function refreshOperatorTelemetry(metrics) {
         const pre = document.getElementById('operatorTelemetryPre');
         if (!pre) return;
-        pre.textContent = [
+        pre.textContent = stripBlindKstLabel([
           `앱 이름: ${APP_CONFIG.appName}`,
           `버전 라벨: ${APP_CONFIG.versionLabel}`,
           `app_version: ${APP_CONFIG.appVersion}`,
           `schema_version: ${APP_CONFIG.schemaVersion}`,
-          `시간대 기준: ${APP_CONFIG.timezone} (UTC${APP_CONFIG.kstOffsetLabel})`,
-          `현재 시각: ${getKstIsoTimestamp()}`,
+          `timezone: ${APP_CONFIG.timezone}`,
           `localStorage 키: ${APP_CONFIG.storageKey}`,
           `누적 루프: ${metrics.totalLoops}개 / 7일 전후 회고 완료: ${metrics.completedCount}건 / 성장 사례: ${metrics.caseCount}건 / 스트릭: ${metrics.streakDays}일`,
           `현재 단계: ${metrics.stage.label} / 성장 방식: ${metrics.growthType}`,
           `웹훅 엔드포인트: ${APP_CONFIG.webhookUrl}`
-        ].join('\n');
+        ].join('\n'));
       }
 
       function openOperatorModal() {
@@ -3113,7 +3106,7 @@
         if (askCoachBtn) {
           askCoachBtn.addEventListener('click', () => {
             const qInp = document.getElementById('coachQuestionInput');
-            const question = (qInp ? qInp.value : '').trim();
+            const question = stripBlindKstLabel((qInp ? qInp.value : '')).trim();
             if (hasCrisisSignal(question)) {
               triggerCrisisGuard('coach_question');
               return;
@@ -3221,8 +3214,8 @@
             const whenInp = document.getElementById('customRuleWhenInput');
             const resInp = document.getElementById('customRuleResultInput');
             const typeVal = typeSel ? typeSel.value : UX_LABELS.growthTypes['Self Directed'];
-            const whenVal = (whenInp ? whenInp.value : '').trim();
-            const resVal = (resInp ? resInp.value : '').trim();
+            const whenVal = stripBlindKstLabel((whenInp ? whenInp.value : '')).trim();
+            const resVal = stripBlindKstLabel((resInp ? resInp.value : '')).trim();
 
             if (hasCrisisSignal(`${whenVal} ${resVal}`)) {
               triggerCrisisGuard('add_pattern_rule');
@@ -3254,9 +3247,9 @@
             const tInp = document.getElementById('caseTitleInput');
             const rInp = document.getElementById('caseRoleInput');
             const kInp = document.getElementById('caseTakeawayInput');
-            const titleVal = (tInp ? tInp.value : '').trim();
-            const roleVal = (rInp ? rInp.value : '').trim();
-            const takeVal = (kInp ? kInp.value : '').trim();
+            const titleVal = stripBlindKstLabel((tInp ? tInp.value : '')).trim();
+            const roleVal = stripBlindKstLabel((rInp ? rInp.value : '')).trim();
+            const takeVal = stripBlindKstLabel((kInp ? kInp.value : '')).trim();
 
             if (hasCrisisSignal(`${titleVal} ${roleVal} ${takeVal}`)) {
               triggerCrisisGuard('save_growth_case');
@@ -3308,7 +3301,7 @@
         if (saveLifeNoteBtn) {
           saveLifeNoteBtn.addEventListener('click', () => {
             const inp = document.getElementById('lifeNodeReflectionInput');
-            const val = (inp ? inp.value : '').trim();
+            const val = stripBlindKstLabel((inp ? inp.value : '')).trim();
             if (hasCrisisSignal(val)) {
               triggerCrisisGuard('life_node_note');
               return;
@@ -3382,9 +3375,8 @@
         const pingBtn = document.getElementById('runWebhookPingBtn');
         if (pingBtn) {
           pingBtn.addEventListener('click', () => {
-            const kstStamp = getKstDisplayString();
             sendWebhookEvent(OS_CONSTANTS.webhookEvents.ping, { trigger: 'operator_console' });
-            setText('operatorActionStatus', `${UX_LABELS.pingLabel} 신호를 전송했습니다. (${kstStamp})`);
+            setText('operatorActionStatus', `${UX_LABELS.pingLabel} 신호를 전송했습니다. (${getKstDisplayTimestamp()})`);
             showToast(`${UX_LABELS.pingLabel}를 전송했습니다.`);
           });
         }
